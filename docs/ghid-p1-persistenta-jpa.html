@@ -77,6 +77,32 @@
   .legend { display: flex; gap: 20px; flex-wrap: wrap; font-size: 13.5px; margin: 6px 4px 0; }
   .legend span::before { content: ""; display: inline-block; width: 22px; height: 3px; vertical-align: middle; margin-right: 6px; }
   .legend .l-inh::before { background: var(--inh); } .legend .l-assoc::before { background: var(--assoc); } .legend .l-aggr::before { background: var(--aggr); }
+  /* ---- Quiz ---- */
+  .quiz { margin-top: 20px; border: 2px dashed #b9c3e6; border-radius: 12px; padding: 14px 18px; background: #f8f9ff; }
+  .quiz-head { font-weight: 700; color: var(--accent); font-size: 14px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+  .quiz-hint { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .q { margin: 12px 0 16px; }
+  .q + .q { border-top: 1px solid var(--line); padding-top: 14px; }
+  .q-text { font-weight: 600; margin-bottom: 8px; }
+  .q-text .q-nr { color: var(--accent); margin-right: 6px; }
+  .opts { display: grid; gap: 7px; }
+  .opt { text-align: left; font: inherit; font-size: 15px; padding: 9px 13px; border: 1.5px solid #cdd3e6; border-radius: 9px; background: #fff; cursor: pointer; color: var(--text); }
+  .opt:hover:not(:disabled) { border-color: var(--accent); background: #f1f4ff; }
+  .opt:disabled { cursor: default; }
+  .opt.correct { border-color: var(--ok); background: var(--ok-bg); }
+  .opt.wrong { border-color: var(--warn); background: var(--warn-bg); }
+  .opt.dim { opacity: .55; }
+  .opt .mark { float: right; font-weight: 700; }
+  .feedback { display: none; margin-top: 9px; padding: 9px 13px; border-radius: 8px; font-size: 14.5px; }
+  .feedback.ok { display: block; background: var(--ok-bg); border-left: 4px solid var(--ok); }
+  .feedback.ko { display: block; background: var(--warn-bg); border-left: 4px solid var(--warn); }
+  .quiz-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  .btn { font: 600 14px "Segoe UI", sans-serif; padding: 7px 14px; border-radius: 8px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+  .btn.secondary { background: #e7ebf7; color: var(--accent); }
+  .score { font-weight: 700; font-size: 15px; }
+  .score-final { display: none; margin-top: 12px; padding: 12px 16px; border-radius: 10px; background: #eef1ff; border: 1px solid #c9d2f5; }
+  .nav-score { margin: 14px 8px 0; padding: 8px 10px; border-radius: 8px; background: var(--ok-bg); color: var(--ok); font-weight: 600; font-size: 13px; }
+  @media print { .quiz { display: none; } }
   @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav { position: static; height: auto; } main { padding: 20px; } .grid2 { grid-template-columns: 1fr; } }
   @media print { nav { display: none; } .layout { grid-template-columns: 1fr; } .card { break-inside: avoid; } }
 </style>
@@ -115,9 +141,11 @@
   <h2>Practic</h2>
   <a href="#rulare">Cum rulezi testele</a>
   <a href="#prezentare">Scenariu de prezentare</a>
+  <a href="#simulare">🎯 Simulare: întrebările profesorului</a>
   <a href="#intrebari">Întrebări posibile</a>
   <a href="#p2">Legătura cu P2 (Vaadin)</a>
   <a href="#surse">Surse din curs</a>
+  <div class="nav-score" id="nav-score">Verificări la concepte: 0 / 17 corecte</div>
 </nav>
 
 <main>
@@ -125,6 +153,7 @@
 <header class="hero">
   <h1>P1 – Persistența JPA în proiectul Service Auto</h1>
   <p>Ghid de prezentare pentru începători: ce s-a schimbat în proiect, de ce s-a schimbat și unde găsești fiecare concept în materialele cursului.</p>
+  <p style="margin-top:10px">🎯 Fiecare concept se termină cu o <b>întrebare de verificare</b>, iar la final ai o <a href="#simulare" style="color:#fff">simulare cu întrebările profesorului</a>. Răspunde <b>din memorie</b>, înainte să recitești textul: efortul de a-ți aminti e ceea ce fixează informația.</p>
 </header>
 
 <!-- ======================================================= -->
@@ -1015,7 +1044,16 @@
 </div>
 
 <!-- ======================================================= -->
+<h2 class="section" id="simulare">🎯 Simulare: întrebările profesorului</h2>
+
+<div class="card">
+  <p><b>12 întrebări amestecate</b> din toate conceptele, cum ar putea veni la prezentare. Sunt <b>alte</b> întrebări decât cele de la finalul conceptelor și apar în altă ordine la fiecare încercare.</p>
+  <div class="tip"><b>Cum să o folosești:</b> fă simularea acum, apoi <b>mâine</b> și încă o dată <b>cu o zi înainte de prezentare</b>. Repetarea la intervale fixează informația mult mai bine decât recitirea de mai multe ori în aceeași zi. Țintă: 12/12 de două ori la rând.</div>
+  <div id="simulare-quiz"></div>
+</div>
+
 <h2 class="section" id="intrebari">Întrebări posibile și răspunsuri scurte</h2>
+<p style="color:var(--muted);margin-top:-6px">Răspunsurile de mai jos sunt de citit <b>după</b> simulare: încearcă întâi să răspunzi singur.</p>
 
 <div class="card">
   <details><summary>Ce diferență e între JPA și EclipseLink?</summary>JPA (Jakarta Persistence API) este <b>specificația</b>: adnotările și interfețele (<code>@Entity</code>, <code>EntityManager</code>). EclipseLink este <b>implementarea</b> care face efectiv traducerea în SQL. Am putea-o înlocui cu Hibernate fără să schimbăm entitățile.</details>
@@ -1124,6 +1162,323 @@
     fig.appendChild(pre);
     s.replaceWith(fig);
   });
+
+  /* =====================================================================
+   * QUIZ-URI
+   * q = intrebarea, o = variantele (acelasi numar de cuvinte), a = indexul
+   * variantei corecte, e = explicatia, code = fragment de cod (optional).
+   * Ordinea variantelor se amesteca la fiecare afisare.
+   * ===================================================================== */
+  var QUIZ = {
+    c1: [{ q: 'La ce folosește dependența eclipselink din pom.xml?',
+      o: ['Implementează standardul JPA și generează comenzile SQL',
+          'Conectează Java la serverul PostgreSQL prin JDBC',
+          'Generează automat getteri, setteri și constructori Java',
+          'Verifică regulile de validare scrise pe câmpuri'], a: 0,
+      e: 'EclipseLink este implementarea JPA: traduce obiectele în SQL. Conexiunea JDBC o face driverul <code>postgresql</code>, getterii vin din Lombok, iar validarea din <code>hibernate-validator</code>. (L7.1, p. 1–2)' }],
+    c2: [{ q: 'Ce face proprietatea database.action = drop-and-create la pornirea aplicației?',
+      o: ['Păstrează tabelele existente și adaugă doar coloane',
+          'Creează baza de date serviceauto dacă lipsește',
+          'Șterge tabelele și le recreează după entități',
+          'Salvează scriptul SQL fără să atingă baza'], a: 2,
+      e: 'Tabelele sunt șterse și recreate din entități la <b>fiecare</b> pornire; de aceea fiecare test golește baza. Baza <code>serviceauto</code> trebuie să existe deja, iar scriptul SQL îl scrie <code>scripts.action</code>. Pentru P2 se trece pe <code>none</code>. (L7.1, p. 3 și 9)' }],
+    c3: [{ q: 'De ce are nevoie fiecare entitate de un constructor fără parametri?',
+      o: ['Java nu permite constructori cu parametri în entități',
+          'JPA creează obiectul singur când citește un rând',
+          'Lombok nu poate genera getteri fără acest constructor',
+          'PostgreSQL apelează constructorul când inserează rândul în tabel'], a: 1,
+      e: 'Când citește din baza de date, JPA face <code>new Clasa()</code> și apoi completează câmpurile. Constructorii cu parametri sunt permiși în plus (îi folosim în teste). (L7.1, p. 4)' }],
+    c4: [{ q: 'De ce subclasele (Client, Mecanic) folosesc @Getter @Setter și nu @Data?',
+      o: ['Pentru că @Data nu funcționează deloc pe clase derivate',
+          'Ca JPA să creeze câte un tabel pentru fiecare',
+          'Ca să nu fie generat niciun constructor fără parametri',
+          'Ca să moștenească equals() pe id de la Persoana'], a: 3,
+      e: '<code>@Data</code> ar genera în subclasă un <code>equals()</code> nou. Noi vrem să fie moștenit cel din <code>Persoana</code>, bazat pe id. Tabelele separate vin din <code>@Inheritance(JOINED)</code>, nu din Lombok. (L7.1, p. 5 – ClientPF)' }],
+    c5: [{ q: 'De ce Manopera are un equals() scris de mână, nu generat de Lombok?',
+      o: ['Manoperele noi au id null până la salvare',
+          'Lombok nu suportă deloc câmpuri adnotate cu @GeneratedValue',
+          'Manopera trebuie comparată după denumire, nu după id',
+          'JPA cere equals() scris manual în orice entitate'], a: 0,
+      e: 'Id-ul e generat abia la salvare. Cu un <code>equals()</code> simplu pe id, două manopere noi ar fi „egale” (<code>null == null</code>), iar <code>adaugaManopera()</code> ar respinge-o pe a doua.' }],
+    c6: [{ q: 'Ce reține coloana DTYPE din tabelul PERSOANA?',
+      o: ['Tipul de date al fiecărei coloane',
+          'Data la care s-a salvat rândul',
+          'Clasa concretă a fiecărei persoane salvate',
+          'Id-ul persoanei din tabelul clasei părinte'], a: 2,
+      e: 'Este coloana <i>discriminator</i>: <code>Client</code>, <code>Mecanic</code> sau <code>Receptioner</code>. Pe baza ei, la citire, JPA creează obiectul de tipul corect.' }],
+    c7: [{ q: 'Ce înseamnă mappedBy = "proprietar" pe lista Client.vehicule?',
+      o: ['Vehiculele sunt sortate după numele proprietarului lor',
+          'Se creează un tabel de legătură client_vehicul',
+          'Câmpul proprietar devine cheia primară a vehiculului',
+          'Cheia străină e definită de câmpul Vehicul.proprietar'], a: 3,
+      e: 'Relația e bidirecțională și o „deține” <code>Vehicul.proprietar</code> (<code>@ManyToOne</code>), care generează coloana <code>PROPRIETAR_ID</code>. Fără <code>mappedBy</code>, JPA ar crea în plus un tabel de legătură. (L7.1, p. 6)' }],
+    c8: [{ q: 'Scoți o manoperă din lista comenzii și salvezi comanda. Ce se întâmplă?',
+      o: ['Manopera rămâne în tabel, dar fără comandă',
+          'Manopera este ștearsă din baza de date',
+          'Commit-ul eșuează din cauza unei chei străine',
+          'Comanda este ștearsă împreună cu toate manoperele'], a: 1,
+      e: '<code>orphanRemoval = true</code>: o manoperă scoasă din listă devine „orfană” și este ștearsă. Am verificat asta în <code>TestRepository</code>, unde în tabel rămâne doar „Diagnoza”. (L7.1, p. 6)' }],
+    c9: [{ q: 'Cine stabilește id-ul unei manopere noi?',
+      o: ['Programatorul, direct în constructorul clasei Manopera',
+          'EclipseLink, la salvare, folosind tabelul SEQUENCE',
+          'Comanda, care își numerotează singură manoperele',
+          'Lombok, prin adnotarea @NoArgsConstructor a clasei'], a: 1,
+      e: '<code>@GeneratedValue(strategy = AUTO)</code>: EclipseLink ia următorul număr din tabelul <code>SEQUENCE</code> la <code>persist()</code>. De aceea constructorul <code>Manopera(...)</code> nu primește id. (L7.1, p. 8)' }],
+    c10: [{ q: 'Cum este salvată în baza de date relația dintre comenzi și piese?',
+      o: ['Printr-o coloană piesa_id în tabelul COMANDASERVICE',
+          'Printr-o coloană comanda_id în tabelul PIESA',
+          'Printr-o listă de id-uri, ca text',
+          'Printr-un tabel de legătură numit comanda_piesa'], a: 3,
+      e: 'Relația e <code>@ManyToMany</code>. O singură coloană ar permite o singură piesă pe comandă (sau o singură comandă pe piesă), de aceea există tabelul intersecție <code>comanda_piesa(comanda_id, piesa_id)</code>.' }],
+    c11: [{ q: 'Ce împiedică existența a două facturi pentru aceeași comandă?',
+      o: ['Regula @AssertTrue din metoda isDataEmiteriiValida a facturii',
+          'Constrângerea UNIQUE pe coloana COMANDA_ID din FACTURA',
+          'Cheia primară compusă din factură și comandă',
+          'Opțiunea cascade de pe relația cu factura'], a: 1,
+      e: '<code>@OneToOne</code> + <code>@JoinColumn(unique = true)</code> generează <code>COMANDA_ID INTEGER UNIQUE</code>. Regula <code>@AssertTrue</code> verifică doar datele calendaristice.' }],
+    c12: [{ q: 'De ce folosim EnumType.STRING la câmpul status?',
+      o: ['Salvează poziția valorii, deci ocupă mai puțin',
+          'Permite salvarea oricărui text ca status valid',
+          'Salvează numele valorii, deci rezistă la reordonare',
+          'PostgreSQL nu acceptă alt mod de salvare'], a: 2,
+      e: 'În tabel apare <code>\'FINALIZATA\'</code>, nu un număr. Varianta cu poziția este <code>EnumType.ORDINAL</code>, care se strică dacă reordonezi valorile din enum.' }],
+    c13: [{ q: 'Unde poți arăta profesorului schema SQL generată din entități?',
+      o: ['Doar în fișierul persistence.xml, la secțiunea properties',
+          'În clasele entitate, sub forma comentariilor SQL',
+          'Într-un script scris manual în folderul resources',
+          'În baza serviceauto și în fișierul schema-serviceauto.sql'], a: 3,
+      e: 'Tabelele sunt create în baza <code>serviceauto</code>, iar comenzile <code>CREATE TABLE</code> sunt salvate în <code>schema-serviceauto.sql</code>. Ambele sunt generate automat; nu scrii SQL de mână. (L7.1, p. 9)' }],
+    c14: [{ q: 'După em.find(ComandaService.class, 2) și setStatus(PREDATA), faci doar commit(). Ce se întâmplă?',
+      o: ['Nimic nu se salvează, fiindcă lipsește apelul merge()',
+          'Statusul se salvează, pentru că obiectul este managed',
+          'Apare o excepție, fiindcă obiectul nu e nou',
+          'Se inserează o nouă comandă cu id 2'], a: 1,
+      e: 'Obiectul întors de <code>find()</code> este urmărit de EntityManager (<i>managed</i>). La <code>commit()</code> JPA detectează modificarea și face <code>UPDATE</code> singur. <code>merge()</code> e necesar doar pentru obiecte din afara contextului, de exemplu dintr-un formular.' }],
+    c15: [{ q: 'Ce întoarce interogarea SELECT p FROM Persoana p?',
+      o: ['Obiecte Persoana simple, fără niciun câmp din subclase',
+          'O eroare, deoarece Persoana este o clasă abstractă',
+          'Obiecte Client, Mecanic și Receptioner, după tipul real',
+          'Doar rândurile din tabelul PERSOANA, ca text simplu'], a: 2,
+      e: 'Interogarea e <b>polimorfică</b>: primești obiecte de tipul lor real (după <code>DTYPE</code>) și le poți trata diferit cu <code>switch</code> pe tipuri. (L7.1 p. 10–11; L3 p. 1)' }],
+    c16: [{ q: 'Care este rolul unei componente Repository în acest proiect?',
+      o: ['Înlocuiește EntityManager-ul cu cod SQL scris complet manual',
+          'Ascunde codul JPA în spatele unor metode simple',
+          'Creează tabelele în baza de date la pornire',
+          'Păstrează obiectele în memorie, fără bază de date'], a: 1,
+      e: 'Repository-ul ține tranzacțiile, <code>persist</code>/<code>merge</code> și JPQL într-un singur loc. Testele (și, în P2, formularele) apelează doar <code>salveaza()</code>, <code>getAll()</code>, <code>sterge()</code>… (L7.2, p. 4–7)' }],
+    c17: [{ q: 'O tranzacție salvează doi clienți valizi și unul invalid. Câți ajung în baza de date?',
+      o: ['Doi, pentru că doar clientul invalid este respins',
+          'Trei, pentru că validarea doar afișează un avertisment',
+          'Unul, primul salvat înainte de a apărea eroarea',
+          'Niciunul, pentru că se face rollback la tot'], a: 3,
+      e: 'Validarea aruncă <code>ConstraintViolationException</code>, iar tranzacția se anulează complet („tot sau nimic”). <code>TestValidare</code> afișează exact asta: „Clienti salvati dupa rollback: 0”. (L7.2, p. 11–12)' }],
+
+    sim: [
+      { q: 'Care este diferența dintre JPA și EclipseLink?',
+        o: ['EclipseLink este specificația, iar JPA este implementarea ei',
+            'JPA este specificația, iar EclipseLink este implementarea ei',
+            'JPA lucrează cu PostgreSQL, iar EclipseLink cu MySQL',
+            'Sunt două nume pentru exact aceeași bibliotecă Java'], a: 1,
+        e: 'JPA = standardul (adnotări, <code>EntityManager</code>); EclipseLink = biblioteca ce îl implementează. Entitățile folosesc doar adnotări standard, deci am putea trece la Hibernate fără să le schimbăm.' },
+      { q: 'Ce diferență este între persist() și merge()?',
+        o: ['persist face doar UPDATE, iar merge face mereu INSERT nou',
+            'Nu există diferență; merge este doar numele vechi pentru persist',
+            'persist salvează un obiect nou; merge copiază starea peste existent',
+            'persist lucrează fără tranzacție; merge are nevoie de tranzacție deschisă'], a: 2,
+        e: '<code>persist()</code> → <code>INSERT</code> pentru un obiect nou. <code>merge()</code> copiază starea unui obiect (de exemplu, dintr-un formular) peste entitatea din bază: <code>UPDATE</code>, sau <code>INSERT</code> dacă nu există. Ambele cer o tranzacție deschisă.' },
+      { q: 'De ce ai ales strategia JOINED și nu SINGLE_TABLE?',
+        o: ['SINGLE_TABLE nu acceptă clase abstracte în nicio ierarhie',
+            'JOINED este mai rapid, fiindcă evită orice JOIN',
+            'Vaadin funcționează doar cu entități mapate prin JOINED',
+            'Fiecare clasă are tabelul ei, fără coloane goale'], a: 3,
+        e: 'JOINED: câte un tabel pe clasă, fără <code>NULL</code>-uri inutile, iar ierarhia se vede în bază. Dimpotrivă, JOINED face JOIN-uri (SINGLE_TABLE e mai rapid). Pentru Vaadin strategia nu contează.' },
+      { q: 'Ce afișează codul de mai jos (cu equals()-ul din proiect)?',
+        code: 'ComandaService cmd = new ComandaService();\ncmd.adaugaManopera(new Manopera("Revizie", 1.0, 150.0));\ncmd.adaugaManopera(new Manopera("Diagnoza", 0.5, 150.0));\nSystem.out.println(cmd.getManopere().size());',
+        o: ['1, pentru că ambele manopere au id null',
+            '0, fiindcă manoperele se adaugă doar la salvare',
+            '2, pentru că manoperele fără id sunt diferite',
+            'Excepție, fiindcă id-ul null nu poate fi comparat'], a: 2,
+        e: '<code>equals()</code> din <code>Manopera</code> întoarce <code>true</code> doar pentru același obiect sau pentru același id nenul. Cele două manopere noi sunt diferite, deci ambele intră în listă. Cu un <code>equals()</code> Lombok simplu pe id, ar fi afișat 1.' },
+      { q: 'Ce face cascade = CascadeType.ALL pe lista Client.vehicule?',
+        o: ['Vehiculele sunt încărcate mereu odată cu clientul lor',
+            'Salvarea sau ștergerea clientului se aplică și vehiculelor',
+            'Un vehicul poate avea mai mulți proprietari simultan',
+            'Vehiculele sunt sortate automat după numărul de înmatriculare'], a: 1,
+        e: 'Cascada propagă operațiile (<code>persist</code>, <code>merge</code>, <code>remove</code>…) de la client la vehicule. În test facem doar <code>em.persist(c1)</code> și vehiculele lui se salvează singure. Încărcarea datelor e altă setare (<i>fetch</i>).' },
+      { q: 'De ce câmpurile sunt Integer și Double, nu int și double?',
+        o: ['JPA nu poate salva tipuri primitive Java',
+            'Ocupă mai puțin spațiu în tabelele PostgreSQL',
+            'Pot fi null, adică valoare încă necompletată',
+            'Lombok generează getteri doar pentru tipuri obiect'], a: 2,
+        e: 'Un <code>Integer</code> poate fi <code>null</code> („încă necompletat”), un <code>int</code> nu. Așa face și profesorul în curs, iar în P2 câmpurile goale din formulare se leagă natural de <code>null</code>.' },
+      { q: 'Unde stă cheia străină a relației Client – Vehicul?',
+        o: ['În tabelul CLIENT, coloana VEHICUL_ID',
+            'Într-un tabel de legătură CLIENT_VEHICUL',
+            'În tabelul PERSOANA, coloana DTYPE',
+            'În tabelul VEHICUL, coloana PROPRIETAR_ID'], a: 3,
+        e: 'Capătul „many” (<code>@ManyToOne Vehicul.proprietar</code>) ține cheia străină. Un client cu mai multe vehicule n-ar avea unde pune mai multe id-uri într-o singură coloană din <code>CLIENT</code>.' },
+      { q: 'Ce se întâmplă când salvezi un vehicul cu numărul „ABC123”?',
+        o: ['Validarea @Pattern îl respinge înainte de INSERT',
+            'PostgreSQL îl respinge după ce rulează INSERT-ul',
+            'Se salvează, iar eroarea apare la citire',
+            'Se salvează normal, fiindcă formatul nu contează'], a: 0,
+        e: 'Cu <code>validation.mode = AUTO</code>, regulile sunt verificate la <code>persist()</code>, <b>înainte</b> de SQL. Tiparul cere forma <code>JJ-NN-LLL</code> (de ex. IS-01-ABC). Vezi ieșirea din <code>TestValidare</code>.' },
+      { q: 'Ce trebuie schimbat în persistence.xml înainte de P2 (Vaadin)?',
+        o: ['validation.mode trebuie trecut de pe AUTO pe none',
+            'database.action trebuie trecut de pe drop-and-create pe none',
+            'Numele unității trebuie schimbat din ServiceAutoJPA în ProduseJPA',
+            'Fișierul trebuie mutat din META-INF în proiectul Vaadin'], a: 1,
+        e: 'Altfel, la fiecare pornire a aplicației web, tabelele ar fi șterse și recreate, deci toate datele s-ar pierde. Validarea rămâne utilă și în formulare. (L7.1, p. 9)' },
+      { q: 'Câte tabele are schema generată și de ce nu sunt doar 10?',
+        o: ['11: cele 10 entități și tabelul DTYPE',
+            '12: cele 10 entități, comanda_piesa și sequence',
+            '8: doar clasele concrete primesc tabel propriu',
+            '10: câte un tabel pentru fiecare entitate'], a: 1,
+        e: 'Pe lângă cele 10 entități (inclusiv cele abstracte, cu JOINED) avem tabelul de legătură <code>comanda_piesa</code> (<code>@ManyToMany</code>) și <code>sequence</code> (<code>@GeneratedValue</code>). <code>DTYPE</code> e o coloană, nu un tabel.' },
+      { q: 'De ce nu poți scrie direct em.persist(new Persoana())?',
+        o: ['Persoana nu are @Entity, deci nu are tabel',
+            'Persoana nu are @Id, deci lipsește cheia primară',
+            'Persoana poate fi salvată doar prin Repository-ul generic',
+            'Persoana este abstractă, deci nu poate fi instanțiată'], a: 3,
+        e: '<code>Persoana</code> este <code>abstract</code>, deci <code>new Persoana()</code> nici nu compilează. Are totuși <code>@Entity</code>, <code>@Id</code> și tabel propriu; salvezi un <code>Client</code>, <code>Mecanic</code> sau <code>Receptioner</code>. (L3, clase abstracte)' },
+      { q: 'De ce RepositoryJPA<T, ID> este o clasă generică?',
+        o: ['Scriem operațiile CRUD o dată, pentru orice entitate',
+            'JPA cere ca fiecare Repository să fie generic',
+            'Tipurile generice fac interogările SQL mult mai rapide',
+            'Așa poate salva și obiecte fără adnotarea @Entity'], a: 0,
+        e: 'Genericitatea evită copierea aceluiași cod pentru 10 entități: <code>new RepositoryJPA&lt;&gt;(Piesa.class, em)</code> e suficient. Este și temă de examen (criterii, slide 6: „polimorfism și genericitate”).' }
+    ]
+  };
+
+  function amesteca(lista) {
+    var a = lista.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  var corecteConcepte = {};
+  function actualizeazaNav() {
+    var n = Object.keys(corecteConcepte).filter(function (k) { return corecteConcepte[k]; }).length;
+    var el = document.getElementById('nav-score');
+    if (el) el.textContent = 'Verificări la concepte: ' + n + ' / 17 corecte';
+  }
+
+  // Deseneaza o intrebare; laRaspuns(corect) este apelat la primul raspuns
+  function deseneazaIntrebare(item, nr, laRaspuns) {
+    var q = document.createElement('div');
+    q.className = 'q';
+    var text = document.createElement('div');
+    text.className = 'q-text';
+    text.innerHTML = (nr ? '<span class="q-nr">' + nr + '.</span>' : '') + esc(item.q);
+    q.appendChild(text);
+    if (item.code) {
+      var fig = document.createElement('figure');
+      fig.className = 'code proiect';
+      var pre = document.createElement('pre');
+      pre.innerHTML = highlight(item.code, 'java');
+      fig.appendChild(pre);
+      q.appendChild(fig);
+    }
+    var opts = document.createElement('div');
+    opts.className = 'opts';
+    var fb = document.createElement('div');
+    fb.className = 'feedback';
+    var variante = amesteca(item.o.map(function (t, i) { return { t: t, ok: i === item.a }; }));
+    var butoane = variante.map(function (v) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt';
+      b.textContent = v.t;
+      b.addEventListener('click', function () {
+        butoane.forEach(function (x, k) {
+          x.disabled = true;
+          if (variante[k].ok) { x.classList.add('correct'); x.insertAdjacentHTML('beforeend', '<span class="mark">✔</span>'); }
+          else if (x !== b) x.classList.add('dim');
+        });
+        if (!v.ok) { b.classList.add('wrong'); b.insertAdjacentHTML('beforeend', '<span class="mark">✘</span>'); }
+        fb.className = 'feedback ' + (v.ok ? 'ok' : 'ko');
+        fb.innerHTML = (v.ok ? '<b>Corect.</b> ' : '<b>Nu chiar.</b> ') + item.e;
+        laRaspuns(v.ok);
+      });
+      opts.appendChild(b);
+      return b;
+    });
+    q.appendChild(opts);
+    q.appendChild(fb);
+    return q;
+  }
+
+  // Intrebarile de verificare de la finalul fiecarui concept
+  function quizConcept(card, id) {
+    var box = document.createElement('div');
+    box.className = 'quiz';
+    function porneste() {
+      box.innerHTML = '<div class="quiz-head">🎯 Verifică-te</div>'
+        + '<div class="quiz-hint">Răspunde din memorie, apoi citește explicația.</div>';
+      QUIZ[id].forEach(function (item) {
+        box.appendChild(deseneazaIntrebare(item, null, function (ok) {
+          if (!(id in corecteConcepte)) { corecteConcepte[id] = ok; actualizeazaNav(); }
+          var act = document.createElement('div');
+          act.className = 'quiz-actions';
+          var r = document.createElement('button');
+          r.type = 'button'; r.className = 'btn secondary'; r.textContent = 'Reîncearcă (altă ordine)';
+          r.addEventListener('click', porneste);
+          act.appendChild(r);
+          box.appendChild(act);
+        }));
+      });
+    }
+    porneste();
+    card.appendChild(box);
+  }
+
+  Object.keys(QUIZ).forEach(function (id) {
+    var card = document.getElementById(id);
+    if (card && id !== 'sim') quizConcept(card, id);
+  });
+
+  // Simularea: intrebari amestecate, cu scor
+  var sim = document.getElementById('simulare-quiz');
+  function pornesteSimulare() {
+    sim.innerHTML = '';
+    var total = QUIZ.sim.length, raspunse = 0, corecte = 0;
+    var bara = document.createElement('div');
+    bara.className = 'quiz-actions';
+    bara.innerHTML = '<span class="score">Scor: 0 / ' + total + '</span>';
+    var scor = bara.firstChild;
+    var lista = document.createElement('div');
+    lista.className = 'quiz';
+    var fin = document.createElement('div');
+    fin.className = 'score-final';
+    amesteca(QUIZ.sim).forEach(function (item, i) {
+      lista.appendChild(deseneazaIntrebare(item, i + 1, function (ok) {
+        raspunse++; if (ok) corecte++;
+        scor.textContent = 'Scor: ' + corecte + ' / ' + total + ' (răspunse: ' + raspunse + ')';
+        if (raspunse === total) {
+          fin.style.display = 'block';
+          fin.innerHTML = '<b>Rezultat: ' + corecte + ' / ' + total + '.</b> '
+            + (corecte === total ? 'Excelent! Repetă simularea mâine ca să fixezi răspunsurile.'
+               : corecte >= 9 ? 'Foarte bine. Recitește explicațiile la care ai greșit, apoi reia simularea.'
+               : 'Reia conceptele la care ai greșit (din meniul din stânga), apoi încearcă din nou.');
+        }
+      }));
+    });
+    var reia = document.createElement('button');
+    reia.type = 'button'; reia.className = 'btn'; reia.textContent = 'Reia simularea (altă ordine)';
+    reia.addEventListener('click', function () { pornesteSimulare(); sim.scrollIntoView(); });
+    sim.appendChild(bara);
+    sim.appendChild(lista);
+    sim.appendChild(fin);
+    var jos = document.createElement('div');
+    jos.className = 'quiz-actions';
+    jos.style.marginTop = '12px';
+    jos.appendChild(reia);
+    sim.appendChild(jos);
+  }
+  if (sim) pornesteSimulare();
 })();
 </script>
 </body>
