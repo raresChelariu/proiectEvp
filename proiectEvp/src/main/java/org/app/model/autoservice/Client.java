@@ -1,21 +1,33 @@
 package org.app.model.autoservice;
 
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import lombok.*;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Getter @Setter @NoArgsConstructor
+@ToString(callSuper = true)
 public class Client extends Persoana {
 
     private String adresa;
+
+    @PastOrPresent(message = "Data inregistrarii nu poate fi in viitor!")
     private LocalDate dataInregistrare;
-    private int puncteFidelitate;
+
+    @PositiveOrZero(message = "Punctele de fidelitate nu pot fi negative!")
+    private Integer puncteFidelitate = 0;
+
+    // Relatie bidirectionala: cheia straina este in tabela Vehicul (coloana proprietar_id)
+    @OneToMany(mappedBy = "proprietar", cascade = CascadeType.ALL)
+    @ToString.Exclude
     private List<Vehicul> vehicule = new ArrayList<>();
 
-    public Client() {
-    }
-
-    public Client(int id, String nume, String prenume, String telefon, String email,
-                  String adresa, LocalDate dataInregistrare, int puncteFidelitate) {
+    public Client(Integer id, String nume, String prenume, String telefon, String email,
+                  String adresa, LocalDate dataInregistrare, Integer puncteFidelitate) {
         super(id, nume, prenume, telefon, email);
         this.adresa = adresa;
         this.dataInregistrare = dataInregistrare;
@@ -23,39 +35,15 @@ public class Client extends Persoana {
     }
 
     public void adaugaVehicul(Vehicul vehicul) {
-        vehicule.add(vehicul);
+        if (!vehicule.contains(vehicul)) {
+            vehicule.add(vehicul);
+        }
         vehicul.setProprietar(this);
     }
 
-    public String getAdresa() {
-        return adresa;
-    }
-
-    public void setAdresa(String adresa) {
-        this.adresa = adresa;
-    }
-
-    public LocalDate getDataInregistrare() {
-        return dataInregistrare;
-    }
-
-    public void setDataInregistrare(LocalDate dataInregistrare) {
-        this.dataInregistrare = dataInregistrare;
-    }
-
-    public int getPuncteFidelitate() {
-        return puncteFidelitate;
-    }
-
-    public void setPuncteFidelitate(int puncteFidelitate) {
-        this.puncteFidelitate = puncteFidelitate;
-    }
-
-    public List<Vehicul> getVehicule() {
-        return vehicule;
-    }
-
-    public void setVehicule(List<Vehicul> vehicule) {
-        this.vehicule = vehicule;
+    public void stergeVehicul(Vehicul vehicul) {
+        if (vehicule.remove(vehicul)) {
+            vehicul.setProprietar(null);
+        }
     }
 }

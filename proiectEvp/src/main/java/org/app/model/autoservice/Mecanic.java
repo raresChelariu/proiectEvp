@@ -1,49 +1,38 @@
 package org.app.model.autoservice;
 
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import lombok.*;
+
 import java.time.LocalDate;
 
+@Entity
+@Getter @Setter @NoArgsConstructor
+@ToString(callSuper = true)
 public class Mecanic extends Angajat {
 
     private static final double SPOR_PE_AN_VECHIME = 0.03;
 
     private String specializare;
-    private double tarifOrar;
-    private int aniExperienta;
 
-    public Mecanic(int id, String nume, String prenume, String telefon, String email,
-                   LocalDate dataAngajarii, double salariuBaza,
-                   String specializare, double tarifOrar, int aniExperienta) {
+    @Positive(message = "Tariful orar trebuie sa fie o valoare pozitiva!")
+    private Double tarifOrar;
+
+    @PositiveOrZero(message = "Anii de experienta nu pot fi negativi!")
+    private Integer aniExperienta = 0;
+
+    public Mecanic(Integer id, String nume, String prenume, String telefon, String email,
+                   LocalDate dataAngajarii, Double salariuBaza,
+                   String specializare, Double tarifOrar, Integer aniExperienta) {
         super(id, nume, prenume, telefon, email, dataAngajarii, salariuBaza);
         this.specializare = specializare;
         this.tarifOrar = tarifOrar;
         this.aniExperienta = aniExperienta;
     }
 
+    @Override
     public double calculeazaSalariu() {
-        return getSalariuBaza() * (1 + SPOR_PE_AN_VECHIME * aniExperienta);
-    }
-
-    public String getSpecializare() {
-        return specializare;
-    }
-
-    public void setSpecializare(String specializare) {
-        this.specializare = specializare;
-    }
-
-    public double getTarifOrar() {
-        return tarifOrar;
-    }
-
-    public void setTarifOrar(double tarifOrar) {
-        this.tarifOrar = tarifOrar;
-    }
-
-    public int getAniExperienta() {
-        return aniExperienta;
-    }
-
-    public void setAniExperienta(int aniExperienta) {
-        this.aniExperienta = aniExperienta;
+        int ani = aniExperienta == null ? 0 : aniExperienta;
+        return getSalariuBaza() * (1 + SPOR_PE_AN_VECHIME * ani);
     }
 }

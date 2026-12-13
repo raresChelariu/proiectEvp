@@ -13,11 +13,11 @@ public class Main {
                 "Iasi, Bd. Independentei 5", LocalDate.of(2025, 9, 1), 40);
 
         Mecanic m1 = new Mecanic(3, "Georgescu", "Andrei", "0744000111", "andrei@service.ro",
-                LocalDate.of(2018, 5, 2), 5000, "Motoare diesel", 150, 8);
+                LocalDate.of(2018, 5, 2), 5000.0, "Motoare diesel", 150.0, 8);
         Mecanic m2 = new Mecanic(4, "Dumitru", "Vlad", "0744000222", "vlad@service.ro",
-                LocalDate.of(2023, 1, 10), 4200, "Electrica auto", 130, 2);
+                LocalDate.of(2023, 1, 10), 4200.0, "Electrica auto", 130.0, 2);
         Receptioner r1 = new Receptioner(5, "Stan", "Elena", "0744000333", "elena@service.ro",
-                LocalDate.of(2021, 7, 20), 3800, "Dimineata", 25);
+                LocalDate.of(2021, 7, 20), 3800.0, "Dimineata", 25.0);
 
         Vehicul v1 = new Vehicul(1, "IS-01-ABC", "Dacia", "Logan", 2017);
         Vehicul v2 = new Vehicul(2, "IS-22-XYZ", "Volkswagen", "Golf", 2020);
@@ -31,9 +31,9 @@ public class Main {
         Piesa p3 = new Piesa(3, "PLC-FRANA", "Set placute frana", 310.0, 8);
         Piesa p4 = new Piesa(4, "BAT-70AH", "Baterie 70Ah", 480.0, 5);
 
-        Manopera mo1 = new Manopera(1, "Schimb ulei si filtru", 0.5, 150);
-        Manopera mo2 = new Manopera(2, "Inlocuire placute frana", 1.5, 150);
-        Manopera mo3 = new Manopera(3, "Diagnoza electrica", 1.0, 130);
+        Manopera mo1 = new Manopera("Schimb ulei si filtru", 0.5, 150.0);
+        Manopera mo2 = new Manopera("Inlocuire placute frana", 1.5, 150.0);
+        Manopera mo3 = new Manopera("Diagnoza electrica", 1.0, 130.0);
 
         ComandaService cmd1 = new ComandaService(1, LocalDate.of(2026, 11, 10), v1, m1, r1);
         cmd1.adaugaPiesa(p1);
@@ -46,8 +46,8 @@ public class Main {
         cmd2.adaugaPiesa(p4);
         cmd2.adaugaManopera(mo3);
 
-        cmd1.setStatus("FINALIZATA");
-        cmd2.setStatus("IN_LUCRU");
+        cmd1.setStatus(StatusComanda.FINALIZATA);
+        cmd2.setStatus(StatusComanda.IN_LUCRU);
 
         Factura f1 = new Factura(1, "SRV-2026-0001", LocalDate.of(2026, 11, 14), cmd1);
         f1.setPlatita(true);
@@ -79,7 +79,7 @@ public class Main {
 
         System.out.println("Afisare - Manopere");
         for (Manopera m : List.of(mo1, mo2, mo3)) {
-            System.out.println("[" + m.getId() + "] " + m.getDenumire() + " " + m.getDurataOre() + "h x "
+            System.out.println(m.getDenumire() + " " + m.getDurataOre() + "h x "
                     + m.getPretPeOra() + " = " + m.calculeazaCost() + " lei");
         }
 
@@ -105,7 +105,7 @@ public class Main {
                     + " | subtotal: " + f.getComanda().calculeazaCost()
                     + " | TVA: " + f.calculeazaTva()
                     + " | total: " + f.calculeazaTotal()
-                    + " | platita: " + (f.isPlatita() ? "DA" : "NU"));
+                    + " | platita: " + (f.getPlatita() ? "DA" : "NU"));
         }
 
         System.out.println("Afisare - Salarii angajati");

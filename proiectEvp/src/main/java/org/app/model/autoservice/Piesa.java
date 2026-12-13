@@ -1,14 +1,35 @@
 package org.app.model.autoservice;
 
-public class Piesa {
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import lombok.*;
 
-    private int id;
+@Entity
+@Data @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@NoArgsConstructor
+public class Piesa implements Comparable<Piesa> {
+
+    @Id @EqualsAndHashCode.Include
+    @Positive(message = "Id-ul piesei trebuie sa fie o valoare pozitiva!")
+    private Integer id;
+
+    @Column(unique = true)
+    @NotBlank(message = "Codul piesei trebuie sa fie specificat!")
     private String cod;
+
+    @NotBlank(message = "Denumirea piesei trebuie sa fie specificata!")
+    @Size(max = 50, message = "Denumirea piesei nu trebuie sa depaseasca 50 de caractere!")
     private String denumire;
-    private double pretUnitar;
-    private int stoc;
 
-    public Piesa(int id, String cod, String denumire, double pretUnitar, int stoc) {
+    @NotNull(message = "Pretul unitar trebuie sa fie specificat!")
+    @Positive(message = "Pretul unitar al piesei trebuie sa fie o valoare pozitiva!")
+    @Max(value = 100000, message = "Pretul unitar al piesei nu trebuie sa depaseasca 100000 de lei!")
+    private Double pretUnitar;
+
+    @PositiveOrZero(message = "Stocul piesei nu poate fi negativ!")
+    private Integer stoc = 0;
+
+    public Piesa(Integer id, String cod, String denumire, Double pretUnitar, Integer stoc) {
         this.id = id;
         this.cod = cod;
         this.denumire = denumire;
@@ -16,43 +37,9 @@ public class Piesa {
         this.stoc = stoc;
     }
 
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public String getCod() {
-        return cod;
-    }
-
-    public void setCod(String cod) {
-        this.cod = cod;
-    }
-
-    public String getDenumire() {
-        return denumire;
-    }
-
-    public void setDenumire(String denumire) {
-        this.denumire = denumire;
-    }
-
-    public double getPretUnitar() {
-        return pretUnitar;
-    }
-
-    public void setPretUnitar(double pretUnitar) {
-        this.pretUnitar = pretUnitar;
-    }
-
-    public int getStoc() {
-        return stoc;
-    }
-
-    public void setStoc(int stoc) {
-        this.stoc = stoc;
+    // Comparable dupa id
+    @Override
+    public int compareTo(Piesa other) {
+        return this.id.compareTo(other.id);
     }
 }

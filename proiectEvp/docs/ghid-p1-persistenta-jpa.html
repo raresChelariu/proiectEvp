@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P1 – Persistența JPA în proiectul Service Auto (ghid de prezentare)</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #ffffff; --text: #1f2430; --muted: #5d6475; --line: #e2e5ee;
+    --accent: #3b5bdb; --course: #1e5aa8; --course-bg: #e8f0fc; --beyond: #a35c00; --beyond-bg: #fff2df;
+    --ok: #2b8a3e; --ok-bg: #e6f6ea; --warn: #c92a2a; --warn-bg: #fdecec;
+    --inh: #7048e8; --assoc: #1c7ed6; --aggr: #2b8a3e;
+    --code-bg: #1e2230; --code-text: #e6e8ef;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg); }
+  .layout { display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; }
+  nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: #fff; border-right: 1px solid var(--line); padding: 22px 18px; font-size: 14px; }
+  nav h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 6px; }
+  nav a { display: block; color: var(--text); text-decoration: none; padding: 3px 8px; border-radius: 6px; }
+  nav a:hover { background: var(--bg); color: var(--accent); }
+  nav .brand { font-weight: 700; font-size: 16px; color: var(--accent); padding: 0 8px; }
+  main { max-width: 1000px; padding: 32px 44px 80px; }
+  header.hero { background: linear-gradient(135deg, #3b5bdb, #7048e8); color: #fff; border-radius: 16px; padding: 30px 34px; margin-bottom: 28px; }
+  header.hero h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.25; }
+  header.hero p { margin: 0; opacity: .92; }
+  h2.section { font-size: 24px; margin: 46px 0 14px; padding-bottom: 6px; border-bottom: 2px solid var(--line); scroll-margin-top: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 26px; margin: 18px 0; scroll-margin-top: 16px; box-shadow: 0 1px 2px rgba(20,30,60,.04); }
+  .card h3 { margin: 0 0 10px; font-size: 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 15px; flex: none; }
+  .label { font-weight: 600; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; margin: 16px 0 4px; }
+  .ref { display: block; background: var(--course-bg); border-left: 4px solid var(--course); border-radius: 8px; padding: 9px 14px; margin: 12px 0; font-size: 14.5px; }
+  .ref b { color: var(--course); }
+  .beyond { display: block; background: var(--beyond-bg); border-left: 4px solid var(--beyond); border-radius: 8px; padding: 9px 14px; margin: 12px 0; font-size: 14.5px; }
+  .beyond b { color: var(--beyond); }
+  .tip { background: var(--ok-bg); border-left: 4px solid var(--ok); border-radius: 8px; padding: 9px 14px; margin: 12px 0; font-size: 14.5px; }
+  .warn { background: var(--warn-bg); border-left: 4px solid var(--warn); border-radius: 8px; padding: 9px 14px; margin: 12px 0; font-size: 14.5px; }
+  code { font-family: "Cascadia Code", Consolas, "Courier New", monospace; font-size: .9em; background: #eef0f6; padding: 1px 5px; border-radius: 4px; }
+  figure.code { margin: 12px 0; border-radius: 10px; overflow: hidden; border: 1px solid #2c3142; }
+  figure.code figcaption { font: 600 12.5px/1 "Segoe UI", sans-serif; padding: 8px 12px; display: flex; gap: 8px; align-items: center; }
+  figure.code.proiect figcaption { background: #24402c; color: #c3f0cf; }
+  figure.code.curs figcaption { background: #1d3557; color: #cfe2ff; }
+  figure.code.out figcaption { background: #3a3a3a; color: #eee; }
+  figure.code.vechi figcaption { background: #5c3b1e; color: #ffe3c4; }
+  figure.code figcaption .tag { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 3px 7px; border-radius: 4px; background: rgba(255,255,255,.15); }
+  figure.code pre { margin: 0; padding: 14px 16px; background: var(--code-bg); color: var(--code-text); overflow-x: auto; font: 13.5px/1.55 "Cascadia Code", Consolas, "Courier New", monospace; }
+  figure.code.out pre { background: #111; color: #d7f7d7; }
+  pre .c { color: #7f8aa3; font-style: italic; } pre .s { color: #a5d6a7; } pre .a { color: #ffb86c; font-weight: 600; }
+  pre .k { color: #c792ea; } pre .t { color: #82aaff; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid2 > div > .label { margin-top: 4px; }
+  table.t { border-collapse: collapse; width: 100%; font-size: 14.5px; margin: 10px 0; }
+  table.t th, table.t td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  table.t th { background: #f0f2f8; }
+  table.t td code { white-space: nowrap; }
+  .pill { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  .pill.nou { background: var(--ok-bg); color: var(--ok); } .pill.mod { background: var(--course-bg); color: var(--course); }
+  .flow { display: flex; align-items: stretch; gap: 0; flex-wrap: wrap; margin: 16px 0; }
+  .flow .box { flex: 1 1 160px; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; text-align: center; font-size: 14px; }
+  .flow .box b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .flow .arrow { flex: 0 0 46px; display: grid; place-items: center; font-size: 26px; color: var(--muted); }
+  .flow .box.java { border-color: #7048e8; } .flow .box.jpa { border-color: #f08c00; } .flow .box.db { border-color: #1c7ed6; }
+  .db-tables { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0; }
+  .db-tables table { border-collapse: collapse; font: 13px/1.4 Consolas, monospace; background: #fff; }
+  .db-tables caption { font: 700 13px "Segoe UI", sans-serif; text-align: left; padding: 4px 0; color: var(--assoc); }
+  .db-tables th, .db-tables td { border: 1px solid #cdd3e0; padding: 4px 8px; }
+  .db-tables th { background: #eaf2fd; }
+  .db-tables td.null { color: #b0b6c4; font-style: italic; }
+  .db-tables td.fk { background: #fff4e0; }
+  details { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; margin: 8px 0; }
+  details summary { cursor: pointer; font-weight: 600; }
+  details[open] summary { margin-bottom: 8px; }
+  ol.steps li { margin: 6px 0; }
+  .check { color: var(--ok); font-weight: 700; }
+  .diagram { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin: 12px 0; }
+  .legend { display: flex; gap: 20px; flex-wrap: wrap; font-size: 13.5px; margin: 6px 4px 0; }
+  .legend span::before { content: ""; display: inline-block; width: 22px; height: 3px; vertical-align: middle; margin-right: 6px; }
+  .legend .l-inh::before { background: var(--inh); } .legend .l-assoc::before { background: var(--assoc); } .legend .l-aggr::before { background: var(--aggr); }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav { position: static; height: auto; } main { padding: 20px; } .grid2 { grid-template-columns: 1fr; } }
+  @media print { nav { display: none; } .layout { grid-template-columns: 1fr; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav>
+  <div class="brand">P1 · Persistență JPA</div>
+  <h2>Introducere</h2>
+  <a href="#pe-scurt">Pe scurt: cerință și rezultat</a>
+  <a href="#imagine">Imaginea de ansamblu</a>
+  <a href="#fisiere">Ce fișiere s-au schimbat</a>
+  <a href="#model">Diagrama modelului</a>
+  <h2>Configurare</h2>
+  <a href="#c1">1. Dependențe Maven</a>
+  <a href="#c2">2. persistence.xml</a>
+  <h2>Entități</h2>
+  <a href="#c3">3. @Entity și @Id</a>
+  <a href="#c4">4. Lombok</a>
+  <a href="#c5">5. equals() pe id</a>
+  <a href="#c6">6. Moștenire: @Inheritance</a>
+  <h2>Relații</h2>
+  <a href="#c7">7. @ManyToOne / @OneToMany</a>
+  <a href="#c8">8. Agregat: cascade</a>
+  <a href="#c9">9. @GeneratedValue</a>
+  <a href="#c10">10. @ManyToMany</a>
+  <a href="#c11">11. @OneToOne</a>
+  <a href="#c12">12. Enum: @Enumerated</a>
+  <h2>Lucrul cu baza de date</h2>
+  <a href="#c13">13. Schema SQL generată</a>
+  <a href="#c14">14. EntityManager și tranzacții</a>
+  <a href="#c15">15. JPQL și polimorfism</a>
+  <a href="#c16">16. Repository</a>
+  <a href="#c17">17. Validare</a>
+  <h2>Practic</h2>
+  <a href="#rulare">Cum rulezi testele</a>
+  <a href="#prezentare">Scenariu de prezentare</a>
+  <a href="#intrebari">Întrebări posibile</a>
+  <a href="#p2">Legătura cu P2 (Vaadin)</a>
+  <a href="#surse">Surse din curs</a>
+</nav>
+
+<main>
+
+<header class="hero">
+  <h1>P1 – Persistența JPA în proiectul Service Auto</h1>
+  <p>Ghid de prezentare pentru începători: ce s-a schimbat în proiect, de ce s-a schimbat și unde găsești fiecare concept în materialele cursului.</p>
+</header>
+
+<!-- ======================================================= -->
+<h2 class="section" id="pe-scurt">Pe scurt: cerința și ce am făcut</h2>
+
+<div class="card">
+  <p>Cerința pentru <b>P1</b> (din criteriile de evaluare, slide-ul 4, <i>„Cerințe PROIECT EVP”</i>) are trei puncte. Iată unde e acoperit fiecare în proiect:</p>
+  <table class="t">
+    <tr><th>Cerința din curs</th><th>Ce avem în proiect</th></tr>
+    <tr><td>Model orientat obiect cu <b>8–10 clase entități</b>, cu <b>cel puțin o ierarhie de moștenire</b></td>
+        <td><span class="check">✔</span> 10 entități: <code>Persoana</code>, <code>Client</code>, <code>Angajat</code>, <code>Mecanic</code>, <code>Receptioner</code>, <code>Vehicul</code>, <code>Piesa</code>, <code>Manopera</code>, <code>ComandaService</code>, <code>Factura</code>. Ierarhia este <code>Persoana → Client / Angajat → Mecanic / Receptioner</code>.</td></tr>
+    <tr><td><b>Schema SQL generată</b> din modelul de entități</td>
+        <td><span class="check">✔</span> Tabelele sunt create automat în PostgreSQL (baza <code>serviceauto</code>), iar scriptul SQL e salvat în <code>schema-serviceauto.sql</code>. Le generezi rulând <code>TestGenerareSchemaSQL</code>.</td></tr>
+    <tr><td><b>Teste JPA</b>: instanțiere de entități pentru generarea <b>tranzacțională</b> de înregistrări</td>
+        <td><span class="check">✔</span> <code>TestPersistentaServiceAuto</code> salvează tot scenariul service-ului, tranzacție cu tranzacție.</td></tr>
+    <tr><td><i>Extra, din L7.2:</i> Repository și Validare</td>
+        <td><span class="check">✔</span> <code>RepositoryJPA</code>, <code>RepositoryClienti</code> și <code>RepositoryComenzi</code>, verificate de <code>TestRepository</code>. Regulile de integritate de pe entități sunt verificate de <code>TestValidare</code>.</td></tr>
+  </table>
+  <div class="ref"><b>📘 Din curs:</b> POO_Criterii_Evaluare_2026_2027.pdf – slide 3 „Proiect – structură” (P1) și slide 4 „Cerințe PROIECT EVP”. Slide-ul 5 precizează că schema se generează, în principiu, pe <b>PostgreSQL</b>.</div>
+</div>
+
+<!-- ======================================================= -->
+<h2 class="section" id="imagine">Imaginea de ansamblu</h2>
+
+<div class="card">
+  <p>Înainte de P1, obiectele tale (clienți, mașini, comenzi) existau <b>doar în memorie</b>. Când programul se oprea, se pierdeau. <b>Persistența</b> înseamnă să le salvezi într-o bază de date, ca să le poți citi și data viitoare.</p>
+  <p>Nu scriem SQL de mână. Folosim <b>JPA</b> (Jakarta Persistence API): punem <b>adnotări</b> pe clase (<code>@Entity</code>, <code>@Id</code>…), iar JPA traduce singur obiectele în tabele și rânduri.</p>
+  <div class="flow">
+    <div class="box java"><b>Obiecte Java</b>clasele-entitate<br><code>Client</code>, <code>ComandaService</code>…</div>
+    <div class="arrow">⇄</div>
+    <div class="box jpa"><b>JPA / EclipseLink</b><code>EntityManager</code><br>traduce obiect ↔ rând SQL</div>
+    <div class="arrow">⇄</div>
+    <div class="box db"><b>PostgreSQL</b>baza <code>serviceauto</code><br>tabele: <code>client</code>, <code>vehicul</code>…</div>
+  </div>
+  <p>Fiecare <b>clasă-entitate</b> devine un <b>tabel</b>, fiecare <b>câmp</b> devine o <b>coloană</b>, iar fiecare <b>obiect</b> salvat devine un <b>rând</b>. Această „traducere” se numește <b>ORM</b> (Object-Relational Mapping).</p>
+  <div class="tip"><b>Analogie:</b> JPA este <i>standardul</i>, adică un set de reguli și interfețe. <b>EclipseLink</b> este <i>implementarea</i> lui, biblioteca care face efectiv munca. E ca relația dintre o interfață Java și clasa care o implementează.</div>
+</div>
+
+<!-- ======================================================= -->
+<h2 class="section" id="fisiere">Ce fișiere s-au schimbat</h2>
+
+<div class="card">
+  <p>Toate căile sunt relative la folderul proiectului Maven <code>proiectEvp/</code>.</p>
+  <table class="t">
+    <tr><th>Fișier</th><th></th><th>Ce s-a schimbat</th></tr>
+    <tr><td><code>pom.xml</code></td><td><span class="pill mod">MODIFICAT</span></td><td>Au fost adăugate dependențele JPA (EclipseLink), PostgreSQL, Validare și Lombok. Proiectul trece pe Java 25.</td></tr>
+    <tr><td><code>src/main/resources/META-INF/persistence.xml</code></td><td><span class="pill nou">NOU</span></td><td>Configurarea conexiunii la baza de date și a generării schemei.</td></tr>
+    <tr><td>Cele 10 clase din <code>org.app.model.autoservice</code></td><td><span class="pill mod">MODIFICAT</span></td><td>Au primit adnotări JPA, Lombok și reguli de validare. Tipurile <code>int</code>/<code>double</code> au devenit <code>Integer</code>/<code>Double</code>. Logica de calcul (costuri, salarii) a rămas aceeași.</td></tr>
+    <tr><td><code>StatusComanda.java</code></td><td><span class="pill nou">NOU</span></td><td>Enum pentru statusul comenzii; înlocuiește textele <code>"IN_LUCRU"</code> etc.</td></tr>
+    <tr><td><code>Main.java</code></td><td><span class="pill mod">MODIFICAT</span></td><td>Adaptat la noile tipuri. Rulează în continuare fără bază de date, cu aceleași rezultate.</td></tr>
+    <tr><td><code>repository/</code> (6 fișiere)</td><td><span class="pill nou">NOU</span></td><td>Componentele Repository: <code>IRepository</code>, <code>RepositoryJPA</code>, <code>IRepositoryClienti</code>, <code>RepositoryClienti</code>, <code>IRepositoryComenzi</code>, <code>RepositoryComenzi</code>.</td></tr>
+    <tr><td><code>src/test/java/.../teste/</code> (4 fișiere)</td><td><span class="pill nou">NOU</span></td><td>Testele JPA: <code>TestGenerareSchemaSQL</code>, <code>TestPersistentaServiceAuto</code>, <code>TestRepository</code>, <code>TestValidare</code>.</td></tr>
+    <tr><td><code>schema-serviceauto.sql</code></td><td><span class="pill nou">NOU</span></td><td>Scriptul SQL generat automat din entități (nu e scris de mână).</td></tr>
+  </table>
+</div>
+
+<!-- ======================================================= -->
+<h2 class="section" id="model">Diagrama modelului</h2>
+
+<div class="card">
+  <p>Cele 10 entități și legăturile dintre ele. Numerele de la capetele liniilor sunt <b>multiplicitățile</b>: de exemplu, un client are <b>*</b> (oricâte) vehicule, iar un vehicul are <b>1</b> proprietar.</p>
+  <div class="diagram">
+  <svg viewBox="0 0 820 540" width="100%" role="img" aria-label="Diagrama entităților">
+    <defs>
+      <marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#fff" stroke="#7048e8" stroke-width="1.5"/></marker>
+      <marker id="dia" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="18" markerHeight="11" orient="auto"><path d="M1,5 L8,1 L15,5 L8,9 z" fill="#2b8a3e"/></marker>
+    </defs>
+    <style>
+      .bx { fill: #fff; stroke: #4c566a; stroke-width: 1.5; } .bx.abs { fill: #f3f0ff; stroke: #7048e8; }
+      .nm { font: 600 14px "Segoe UI", sans-serif; text-anchor: middle; fill: #1f2430; } .st { font: italic 11px "Segoe UI", sans-serif; text-anchor: middle; fill: #7048e8; }
+      .inh { stroke: #7048e8; stroke-width: 2; fill: none; } .as { stroke: #1c7ed6; stroke-width: 2; fill: none; } .ag { stroke: #2b8a3e; stroke-width: 2.5; fill: none; }
+      .m { font: 700 13px "Segoe UI", sans-serif; fill: #1c7ed6; } .mg { font: 700 13px "Segoe UI", sans-serif; fill: #2b8a3e; } .rl { font: 12px "Segoe UI", sans-serif; fill: #5d6475; }
+    </style>
+    <!-- mostenire -->
+    <path class="inh" d="M165,130 L355,67" marker-end="url(#tri)"/>
+    <path class="inh" d="M585,130 L395,67" marker-end="url(#tri)"/>
+    <path class="inh" d="M495,240 L565,177" marker-end="url(#tri)"/>
+    <path class="inh" d="M695,240 L605,177" marker-end="url(#tri)"/>
+    <!-- asocieri -->
+    <path class="as" d="M165,176 L165,240"/><text class="m" x="172" y="194">1</text><text class="m" x="172" y="234">*</text><text class="rl" x="60" y="212">vehicule / proprietar</text>
+    <path class="as" d="M165,286 L300,380"/><text class="m" x="176" y="306">1</text><text class="m" x="282" y="364">*</text>
+    <path class="as" d="M495,286 L430,360"/><text class="m" x="500" y="306">1</text><text class="m" x="440" y="352">*</text>
+    <path class="as" d="M695,286 L470,372"/><text class="m" x="700" y="306">1</text><text class="m" x="484" y="358">*</text>
+    <path class="as" d="M470,398 L620,490"/><text class="m" x="482" y="420">*</text><text class="m" x="602" y="476">*</text><text class="rl" x="520" y="470">comanda_piesa</text>
+    <path class="as" d="M385,406 L385,470"/><text class="m" x="392" y="424">1</text><text class="m" x="392" y="464">1</text>
+    <!-- agregat -->
+    <path class="ag" d="M470,383 L620,383" marker-start="url(#dia)"/><text class="mg" x="492" y="376">1</text><text class="mg" x="604" y="376">*</text><text class="rl" x="510" y="400">cascade</text>
+    <!-- cutii -->
+    <rect class="bx abs" x="300" y="20" width="150" height="46" rx="8"/><text class="st" x="375" y="36">«abstract»</text><text class="nm" x="375" y="55">Persoana</text>
+    <rect class="bx" x="90" y="130" width="150" height="46" rx="8"/><text class="nm" x="165" y="158">Client</text>
+    <rect class="bx abs" x="510" y="130" width="150" height="46" rx="8"/><text class="st" x="585" y="146">«abstract»</text><text class="nm" x="585" y="165">Angajat</text>
+    <rect class="bx" x="420" y="240" width="150" height="46" rx="8"/><text class="nm" x="495" y="268">Mecanic</text>
+    <rect class="bx" x="620" y="240" width="150" height="46" rx="8"/><text class="nm" x="695" y="268">Receptioner</text>
+    <rect class="bx" x="90" y="240" width="150" height="46" rx="8"/><text class="nm" x="165" y="268">Vehicul</text>
+    <rect class="bx" x="300" y="360" width="170" height="46" rx="8"/><text class="nm" x="385" y="388">ComandaService</text>
+    <rect class="bx" x="620" y="360" width="150" height="46" rx="8"/><text class="nm" x="695" y="388">Manopera</text>
+    <rect class="bx" x="620" y="470" width="150" height="46" rx="8"/><text class="nm" x="695" y="498">Piesa</text>
+    <rect class="bx" x="300" y="470" width="170" height="46" rx="8"/><text class="nm" x="385" y="498">Factura</text>
+  </svg>
+  <div class="legend"><span class="l-inh">moștenire (extends)</span><span class="l-assoc">asociere: cheie străină sau tabel de legătură</span><span class="l-aggr">agregat: detaliile se salvează/șterg în cascadă</span></div>
+  </div>
+</div>
+
+<!-- ======================================================= -->
+<h2 class="section">Configurare</h2>
+
+<div class="card" id="c1">
+  <h3><span class="num">1</span> Dependențele Maven (pom.xml)</h3>
+  <p><b>Ce este:</b> Maven descarcă automat bibliotecile de care are nevoie proiectul. În <code>pom.xml</code> scriem lista lor (<i>dependencies</i>).</p>
+  <p><b>De ce:</b> Java nu știe singur să vorbească cu PostgreSQL sau să înțeleagă <code>@Entity</code>. Avem nevoie de 4 biblioteci:</p>
+  <table class="t">
+    <tr><th>Bibliotecă</th><th>Rol</th></tr>
+    <tr><td><code>postgresql</code></td><td>Driverul JDBC: „cablul” dintre Java și serverul PostgreSQL.</td></tr>
+    <tr><td><code>eclipselink</code></td><td>Implementarea JPA: transformă obiectele în SQL.</td></tr>
+    <tr><td><code>hibernate-validator</code> + <code>expressly</code></td><td>Implementarea Jakarta Validation, pentru regulile <code>@NotBlank</code>, <code>@Positive</code>… (conceptul 17).</td></tr>
+    <tr><td><code>lombok</code></td><td>Generează automat getteri, setteri și constructori (conceptul 4).</td></tr>
+  </table>
+  <script type="text/plain" data-lang="xml" data-src="proiect" data-file="pom.xml (fragment)">
+    <properties>
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.proc>full</maven.compiler.proc>
+    </properties>
+
+    <dependencies>
+        <!-- Driver JDBC PostgreSQL -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>42.7.14</version>
+        </dependency>
+        <!-- Jakarta Persistence (implementare JPA) -->
+        <dependency>
+            <groupId>org.eclipse.persistence</groupId>
+            <artifactId>eclipselink</artifactId>
+            <version>5.0.2</version>
+        </dependency>
+        <!-- ... hibernate-validator 9.1.5.Final, expressly 6.0.0, lombok 1.18.48 ... -->
+    </dependencies>
+  </script>
+  <div class="ref"><b>📘 Din curs:</b> L7.1 „Object Relational Model”, secțiunea <i>(i) Configurare proiect maven JPA</i>, p. 1–2: exact aceleași dependențe și versiuni. Pentru Lombok și <code>maven.compiler.proc=full</code>: L4 „Polimorfism funcțional – Lombok”, <i>Pregătire proiect</i>, p. 1–2.</div>
+  <div class="tip"><b>De reținut:</b> <code>maven.compiler.proc=full</code> spune compilatorului să ruleze procesorul de adnotări Lombok. Fără el, getterii generați de Lombok nu ar exista și ai primi erori de compilare.</div>
+</div>
+
+<div class="card" id="c2">
+  <h3><span class="num">2</span> Unitatea de persistență (persistence.xml)</h3>
+  <p><b>Ce este:</b> fișierul de configurare JPA. Spune <b>la ce bază de date</b> ne conectăm și <b>cum</b> se generează tabelele. Trebuie să stea exact în <code>src/main/resources/META-INF/</code>.</p>
+  <script type="text/plain" data-lang="xml" data-src="proiect" data-file="src/main/resources/META-INF/persistence.xml (fragment)">
+    <persistence-unit name="ServiceAutoJPA" transaction-type="RESOURCE_LOCAL">
+        <!-- Toate clasele marcate cu @Entity intra in unitatea de persistenta -->
+        <exclude-unlisted-classes>false</exclude-unlisted-classes>
+
+        <properties>
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://localhost:5432/serviceauto"/>
+            <property name="jakarta.persistence.jdbc.user" value="postgres"/>
+            <property name="jakarta.persistence.jdbc.password" value="postgres"/>
+
+            <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/>
+            <property name="jakarta.persistence.schema-generation.scripts.action" value="create"/>
+            <property name="jakarta.persistence.schema-generation.scripts.create-target" value="schema-serviceauto.sql"/>
+
+            <property name="jakarta.persistence.validation.mode" value="AUTO"/>
+        </properties>
+    </persistence-unit>
+  </script>
+  <table class="t">
+    <tr><th>Proprietate</th><th>Ce înseamnă</th></tr>
+    <tr><td><code>name="ServiceAutoJPA"</code></td><td>Numele unității. Îl folosim în cod: <code>Persistence.createEntityManagerFactory("ServiceAutoJPA")</code>.</td></tr>
+    <tr><td><code>jdbc.url</code></td><td><code>localhost</code> = serverul, <code>5432</code> = portul PostgreSQL, <code>serviceauto</code> = numele bazei de date.</td></tr>
+    <tr><td><code>database.action = drop-and-create</code></td><td>La fiecare pornire șterge tabelele și le creează din nou, după entități. Când modelul e stabil, se trece pe <code>none</code>.</td></tr>
+    <tr><td><code>scripts.action = create</code></td><td>Comenzile <code>CREATE TABLE</code> sunt scrise și în fișierul <code>schema-serviceauto.sql</code>, ca să le poți arăta.</td></tr>
+    <tr><td><code>validation.mode = AUTO</code></td><td>Regulile de validare sunt verificate la fiecare <code>persist()</code> / <code>merge()</code>.</td></tr>
+    <tr><td><code>exclude-unlisted-classes = false</code></td><td>Toate clasele cu <code>@Entity</code> sunt incluse automat; nu trebuie listate una câte una.</td></tr>
+  </table>
+  <script type="text/plain" data-lang="xml" data-src="curs" data-file="L7.1, p. 2–3 – persistence.xml din curs">
+    <persistence-unit name="ProduseJPA" transaction-type="RESOURCE_LOCAL">
+      <exclude-unlisted-classes>false</exclude-unlisted-classes>
+      <properties>
+        <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://localhost:5432/postgres"/>
+        <property name="jakarta.persistence.jdbc.user" value="postgres"/>
+        <property name="jakarta.persistence.jdbc.password" value="postgrespass"/>
+        <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/>
+        <property name="jakarta.persistence.validation.mode" value="none" />
+        <property name="eclipselink.logging.level" value="FINEST"/>
+      </properties>
+    </persistence-unit>
+  </script>
+  <div class="ref"><b>📘 Din curs:</b> L7.1, secțiunea <i>(i)</i>, p. 2–3 (fișierul și explicația proprietăților). Trecerea de la <code>drop-and-create</code> la <code>none</code>: L7.1 p. 3 și p. 9. <code>validation.mode = AUTO</code>: L7.2 p. 11.</div>
+  <div class="beyond"><b>🔶 Dincolo de curs:</b> proprietățile <code>scripts.action</code> / <code>scripts.create-target</code>, care salvează scriptul SQL într-un fișier. Fac parte tot din standardul Jakarta Persistence și te ajută să arăți „schema SQL generată”.</div>
+</div>
+
+<!-- ======================================================= -->
+<h2 class="section">Entități</h2>
+
+<div class="card" id="c3">
+  <h3><span class="num">3</span> @Entity, @Id și constructorul fără parametri</h3>
+  <p><b>Ce este:</b> o <b>entitate</b> este o clasă Java ale cărei obiecte se salvează în baza de date. JPA cere minimum 4 lucruri:</p>
+  <ol>
+    <li><code>@Entity</code> pe clasă, ca să se genereze un tabel;</li>
+    <li><code>@Id</code> pe câmpul identificator, care devine <b>cheia primară</b>;</li>
+    <li>un <b>constructor fără parametri</b>, pentru că JPA creează obiectele singur când citește din baza de date;</li>
+    <li><code>equals()</code> bazat pe id (vezi conceptul 5).</li>
+  </ol>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="Piesa.java">
+    @Entity
+    @Data @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+    @NoArgsConstructor
+    public class Piesa implements Comparable<Piesa> {
+
+        @Id @EqualsAndHashCode.Include
+        @Positive(message = "Id-ul piesei trebuie sa fie o valoare pozitiva!")
+        private Integer id;
+
+        @Column(unique = true)
+        @NotBlank(message = "Codul piesei trebuie sa fie specificat!")
+        private String cod;
+
+        // ... denumire, pretUnitar, stoc
+    }
+  </script>
+  <p>Rezultatul în baza de date: fiecare câmp devine o coloană, iar <code>@Column(unique = true)</code> adaugă constrângerea <code>UNIQUE</code>:</p>
+  <script type="text/plain" data-lang="sql" data-src="proiect" data-file="schema-serviceauto.sql (generat)">
+    CREATE TABLE PIESA (ID INTEGER NOT NULL, COD VARCHAR(255) UNIQUE, DENUMIRE VARCHAR(255), PRETUNITAR FLOAT, STOC INTEGER, PRIMARY KEY (ID))
+  </script>
+  <script type="text/plain" data-lang="java" data-src="curs" data-file="L7.1, p. 5 – entitatea Produs din curs">
+    @Entity
+    @Data @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+    @NoArgsConstructor @RequiredArgsConstructor
+    public class Produs implements Comparable<Produs>{
+             @EqualsAndHashCode.Include
+             @NonNull @Id private Integer cod; //idProdus
+             @NonNull private String denumire;
+             // ...
+    }
+  </script>
+  <div class="ref"><b>📘 Din curs:</b> L7.1, secțiunea <i>(ii) Modelul entităților persistente</i>, p. 4 (cele 4 cerințe) și p. 5 (exemplul <code>Produs</code>).</div>
+  <div class="tip"><b>De ce <code>Integer</code> și nu <code>int</code>?</b> Un <code>Integer</code> poate fi <code>null</code> („încă nu are valoare”), un <code>int</code> nu. La fel face și profesorul în curs. Ne va ajuta și în P2, unde câmpurile din formulare pot fi goale.</div>
+</div>
+
+<div class="card" id="c4">
+  <h3><span class="num">4</span> Lombok: mai puțin cod scris de mână</h3>
+  <p><b>Ce este:</b> o bibliotecă ce <b>generează la compilare</b> codul repetitiv: getteri, setteri, constructori, <code>toString()</code>, <code>equals()</code>. Tu scrii doar adnotarea.</p>
+  <div class="grid2">
+    <div>
+      <div class="label">Înainte (fără Lombok)</div>
+      <script type="text/plain" data-lang="java" data-src="vechi" data-file="Piesa.java – versiunea veche (commit-ul „p1 - mostenire”)">
+        public class Piesa {
+            private int id;
+            private String cod;
+            private String denumire;
+            private double pretUnitar;
+            private int stoc;
+
+            public Piesa(int id, String cod, ...) { ... }
+
+            public int getId() { return id; }
+            public void setId(int id) { this.id = id; }
+            public String getCod() { return cod; }
+            public void setCod(String cod) { this.cod = cod; }
+            // ... inca 6 metode get/set
+        }
+      </script>
+    </div>
+    <div>
+      <div class="label">Acum (cu Lombok)</div>
+      <script type="text/plain" data-lang="java" data-src="proiect" data-file="Piesa.java – versiunea nouă">
+        @Entity
+        @Data @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+        @NoArgsConstructor
+        public class Piesa implements Comparable<Piesa> {
+            @Id @EqualsAndHashCode.Include
+            private Integer id;
+            private String cod;
+            private String denumire;
+            private Double pretUnitar;
+            private Integer stoc = 0;
+            // getterii/setterii sunt generati de @Data
+        }
+      </script>
+    </div>
+  </div>
+  <table class="t">
+    <tr><th>Adnotare</th><th>Ce generează</th><th>Unde o folosim</th></tr>
+    <tr><td><code>@Data</code></td><td>getteri, setteri, <code>toString()</code>, <code>equals()</code>/<code>hashCode()</code></td><td>clasele „rădăcină”: <code>Persoana</code>, <code>Vehicul</code>, <code>Piesa</code>, <code>ComandaService</code>, <code>Factura</code></td></tr>
+    <tr><td><code>@Getter @Setter</code></td><td>doar getteri și setteri</td><td><b>subclasele</b> (<code>Client</code>, <code>Mecanic</code>…), ca să <b>moștenească</b> <code>equals()</code> de la <code>Persoana</code></td></tr>
+    <tr><td><code>@NoArgsConstructor</code></td><td>constructorul fără parametri cerut de JPA</td><td>toate entitățile</td></tr>
+    <tr><td><code>@ToString(callSuper = true)</code></td><td><code>toString()</code> care include și câmpurile din superclasă</td><td>subclasele</td></tr>
+    <tr><td><code>@ToString.Exclude</code></td><td>scoate un câmp din <code>toString()</code></td><td>listele din relațiile bidirecționale (vezi mai jos)</td></tr>
+  </table>
+  <div class="ref"><b>📘 Din curs:</b> L4 „Polimorfism funcțional – Lombok”, p. 1–2 (ce este Lombok, <code>@Data</code>, <code>@EqualsAndHashCode</code>, <code>@NoArgsConstructor</code>…). L7.1 p. 5: subclasa <code>ClientPF</code> folosește <code>@Getter @Setter</code> în loc de <code>@Data</code>, ca să moștenească <code>equals()</code>.</div>
+  <div class="beyond"><b>🔶 Dincolo de curs: <code>@ToString.Exclude</code>.</b> Un client își cunoaște vehiculele, iar un vehicul își cunoaște proprietarul. Fără excludere, <code>client.toString()</code> ar afișa vehiculele, fiecare vehicul ar afișa clientul, clientul din nou vehiculele… la infinit (<code>StackOverflowError</code>). De aceea lista e exclusă:
+    <script type="text/plain" data-lang="java" data-src="proiect" data-file="Client.java">
+      @OneToMany(mappedBy = "proprietar", cascade = CascadeType.ALL)
+      @ToString.Exclude
+      private List<Vehicul> vehicule = new ArrayList<>();
+    </script>
+  </div>
+</div>
+
+<div class="card" id="c5">
+  <h3><span class="num">5</span> equals() pe id și o capcană evitată</h3>
+  <p><b>Ce este:</b> două obiecte-entitate sunt „aceeași entitate” dacă au <b>același id</b>, chiar dacă celelalte câmpuri diferă. Lombok generează <code>equals()</code> doar pe câmpurile marcate cu <code>@EqualsAndHashCode.Include</code>:</p>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="Persoana.java">
+    @Data @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+    public abstract class Persoana {
+        @Id @EqualsAndHashCode.Include
+        private Integer id;
+        // ...
+    }
+  </script>
+  <div class="ref"><b>📘 Din curs:</b> L5 „Colecții”, p. 1 – <i>egalitate semantică</i>: <code>equals()</code> bazat pe id. L7.1 p. 4: <code>equals()</code> este obligatoriu la entități și trebuie să includă câmpul <code>@Id</code>.</div>
+  <div class="warn"><b>⚠ Capcana (am corectat-o): <code>Manopera</code>.</b> Id-ul manoperei este generat <i>abia la salvare</i> (conceptul 9), deci înainte de asta toate manoperele noi au <code>id = null</code>. Cu un <code>equals()</code> simplu pe id, două manopere noi ar fi „egale” (<code>null == null</code>), iar <code>adaugaManopera()</code> ar respinge-o pe a doua. Soluția: o manoperă fără id este egală doar cu ea însăși.</div>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="Manopera.java">
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Manopera other)) return false;
+        return id != null && id.equals(other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+  </script>
+  <div class="beyond"><b>🔶 Dincolo de curs:</b> în curs, <code>ArticolComanda</code> are aceeași problemă, dar <code>adaugaProdus()</code> adaugă articolul direct în listă, fără <code>contains()</code>, așa că nu se vede.</div>
+</div>
+
+<div class="card" id="c6">
+  <h3><span class="num">6</span> Moștenirea în baza de date: @Inheritance(JOINED)</h3>
+  <p><b>Problema:</b> în Java avem o ierarhie de clase (<code>Mecanic extends Angajat extends Persoana</code>), dar o bază de date are doar <b>tabele</b>. Cum salvăm o ierarhie în tabele? JPA oferă mai multe <b>strategii</b>:</p>
+  <div class="grid2">
+    <div>
+      <div class="label">SINGLE_TABLE (implicit în curs)</div>
+      <p style="font-size:14px">Un singur tabel cu <b>toate</b> coloanele tuturor subclaselor. Coloanele care nu aparțin tipului unei persoane rămân goale (<code>NULL</code>).</p>
+      <div class="db-tables"><table>
+        <caption>PERSOANA</caption>
+        <tr><th>ID</th><th>DTYPE</th><th>NUME</th><th>ADRESA</th><th>SPECIALIZARE</th><th>TURA</th></tr>
+        <tr><td>1</td><td>Client</td><td>Popescu</td><td>Iasi…</td><td class="null">null</td><td class="null">null</td></tr>
+        <tr><td>3</td><td>Mecanic</td><td>Georgescu</td><td class="null">null</td><td>Motoare diesel</td><td class="null">null</td></tr>
+        <tr><td>5</td><td>Receptioner</td><td>Stan</td><td class="null">null</td><td class="null">null</td><td>Dimineata</td></tr>
+      </table></div>
+    </div>
+    <div>
+      <div class="label">JOINED (ales în proiect)</div>
+      <p style="font-size:14px">Câte un tabel pentru <b>fiecare clasă</b>, cu doar câmpurile ei. Tabelele sunt legate prin același <code>ID</code>.</p>
+      <div class="db-tables">
+        <table><caption>PERSOANA</caption><tr><th>ID</th><th>DTYPE</th><th>NUME</th></tr>
+          <tr><td>1</td><td>Client</td><td>Popescu</td></tr><tr><td>3</td><td>Mecanic</td><td>Georgescu</td></tr><tr><td>5</td><td>Receptioner</td><td>Stan</td></tr></table>
+        <table><caption>ANGAJAT</caption><tr><th>ID</th><th>SALARIUBAZA</th></tr><tr><td>3</td><td>5000</td></tr><tr><td>5</td><td>3800</td></tr></table>
+        <table><caption>MECANIC</caption><tr><th>ID</th><th>SPECIALIZARE</th></tr><tr><td>3</td><td>Motoare diesel</td></tr></table>
+      </div>
+    </div>
+  </div>
+  <p>Coloana <code>DTYPE</code> (<i>discriminator</i>) este adăugată automat de JPA și reține <b>tipul concret</b> al fiecărei persoane. Așa știe JPA, la citire, ce obiect să creeze: <code>Client</code>, <code>Mecanic</code> sau <code>Receptioner</code>.</p>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="Persoana.java și Mecanic.java">
+    @Entity
+    @Inheritance(strategy = InheritanceType.JOINED)
+    @Data @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+    @NoArgsConstructor
+    public abstract class Persoana { ... }
+
+    @Entity
+    @Getter @Setter @NoArgsConstructor
+    @ToString(callSuper = true)
+    public class Mecanic extends Angajat { ... }
+  </script>
+  <script type="text/plain" data-lang="sql" data-src="proiect" data-file="schema-serviceauto.sql (generat) – tabelele ierarhiei">
+    CREATE TABLE PERSOANA (ID INTEGER NOT NULL, DTYPE VARCHAR(31), EMAIL VARCHAR(255), NUME VARCHAR(255), PRENUME VARCHAR(255), TELEFON VARCHAR(255), PRIMARY KEY (ID))
+    CREATE TABLE ANGAJAT (ID INTEGER NOT NULL, DATAANGAJARII DATE, SALARIUBAZA FLOAT, PRIMARY KEY (ID))
+    CREATE TABLE MECANIC (ID INTEGER NOT NULL, ANIEXPERIENTA INTEGER, SPECIALIZARE VARCHAR(255), TARIFORAR FLOAT, PRIMARY KEY (ID))
+    ALTER TABLE ANGAJAT ADD CONSTRAINT FK_ANGAJAT_ID FOREIGN KEY (ID) REFERENCES PERSOANA (ID)
+    ALTER TABLE MECANIC ADD CONSTRAINT FK_MECANIC_ID FOREIGN KEY (ID) REFERENCES PERSOANA (ID)
+  </script>
+  <div class="ref"><b>📘 Din curs:</b> L7.1 p. 5: <i>„Clasa Client ar putea fi adnotată și cu @Inheritance(strategy = InheritanceType.SINGLE_TABLE), dar, fiind opțiunea implicită, a fost omisă. O opțiune alternativă ar putea fi @Inheritance(strategy = InheritanceType.JOINED).”</i> Moștenirea, clasele abstracte și subclasele în Java: L3 „Polimorfism structural”, p. 1.</div>
+  <div class="tip"><b>De ce JOINED?</b> La prezentare, ierarhia se vede direct în baza de date: fiecare clasă are tabelul ei. Pentru codul Java (și pentru P2 cu Vaadin) <b>nu contează</b> strategia; schimbarea e o singură linie.</div>
+  <div class="tip"><b>Clasele abstracte</b> (<code>Persoana</code>, <code>Angajat</code>) pot fi entități. Au tabel propriu, dar nu poți salva un obiect „doar Persoana”, pentru că nu poți face <code>new Persoana()</code>.</div>
+</div>
+
+<!-- ======================================================= -->
+<h2 class="section">Relații între entități</h2>
+
+<div class="card" id="c7">
+  <h3><span class="num">7</span> @ManyToOne și @OneToMany(mappedBy): relația Client – Vehicul</h3>
+  <p><b>Ce este:</b> în Java, un obiect ține <b>referințe</b> la alte obiecte. În baza de date, legătura se face printr-o <b>cheie străină</b> (o coloană care conține id-ul celuilalt rând).</p>
+  <ul>
+    <li><code>@ManyToOne</code> pe <code>Vehicul.proprietar</code>: <i>multe</i> vehicule aparțin <i>unui</i> client. Aceasta generează coloana <code>PROPRIETAR_ID</code> în tabelul <code>VEHICUL</code>.</li>
+    <li><code>@OneToMany(mappedBy = "proprietar")</code> pe <code>Client.vehicule</code>: e <b>aceeași</b> relație văzută din partea cealaltă (bidirecțională). <code>mappedBy</code> spune: „cheia străină e deja definită în câmpul <code>proprietar</code> din <code>Vehicul</code>; nu crea alta”.</li>
+  </ul>
+  <div class="grid2">
+    <script type="text/plain" data-lang="java" data-src="proiect" data-file="Vehicul.java">
+      // Capatul "many" al relatiei Client-Vehicul:
+      // genereaza cheia straina proprietar_id
+      @ManyToOne
+      @NotNull(message = "Vehiculul trebuie sa aiba un proprietar!")
+      private Client proprietar;
+    </script>
+    <script type="text/plain" data-lang="java" data-src="proiect" data-file="Client.java">
+      @OneToMany(mappedBy = "proprietar", cascade = CascadeType.ALL)
+      @ToString.Exclude
+      private List<Vehicul> vehicule = new ArrayList<>();
+
+      public void adaugaVehicul(Vehicul vehicul) {
+          if (!vehicule.contains(vehicul)) {
+              vehicule.add(vehicul);
+          }
+          vehicul.setProprietar(this);   // ambele capete!
+      }
+    </script>
+  </div>
+  <div class="db-tables">
+    <table><caption>VEHICUL</caption><tr><th>ID</th><th>NRINMATRICULARE</th><th>MARCA</th><th>PROPRIETAR_ID</th></tr>
+      <tr><td>1</td><td>IS-01-ABC</td><td>Dacia</td><td class="fk">1 → Popescu</td></tr>
+      <tr><td>2</td><td>IS-22-XYZ</td><td>Volkswagen</td><td class="fk">2 → Ionescu</td></tr>
+      <tr><td>3</td><td>IS-99-MRI</td><td>Skoda</td><td class="fk">1 → Popescu</td></tr></table>
+  </div>
+  <div class="tip"><b>De ce metoda <code>adaugaVehicul()</code>?</b> Într-o relație bidirecțională trebuie actualizate <b>ambele capete</b>: lista clientului și proprietarul vehiculului. Metoda face asta într-un singur loc, ca să nu uiți unul dintre ele.</div>
+  <script type="text/plain" data-lang="java" data-src="curs" data-file="L7.1, p. 7 – Comanda din curs">
+    @OneToMany(mappedBy = "comanda", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ArticolComanda> articole = new ArrayList<ArticolComanda>();
+    @ManyToOne
+    private Client client;
+  </script>
+  <div class="ref"><b>📘 Din curs:</b> L7.1 p. 6–7 (entitatea <code>Comanda</code>): explicația pentru <code>@ManyToOne</code>, <code>@OneToMany</code> și <code>mappedBy</code>, plus metodele ajutătoare <code>adaugaArticol()</code> / <code>stergeArticol()</code>.</div>
+  <p>Același tip de relație <code>@ManyToOne</code> leagă <code>ComandaService</code> de <code>Vehicul</code>, <code>Mecanic</code> și <code>Receptioner</code>.</p>
+</div>
+
+<div class="card" id="c8">
+  <h3><span class="num">8</span> Agregatul ComandaService – Manopera: cascade și orphanRemoval</h3>
+  <p><b>Ce este:</b> manoperele nu au sens fără comanda lor; sunt <b>detalii</b> ale comenzii, cum sunt articolele unei comenzi în curs. Le tratăm ca un <b>agregat</b>: se salvează și se șterg <b>împreună</b> cu comanda.</p>
+  <ul>
+    <li><code>cascade = CascadeType.ALL</code>: când salvezi/ștergi comanda, JPA salvează/șterge automat și manoperele ei. Nu trebuie să faci <code>persist()</code> pentru fiecare manoperă.</li>
+    <li><code>orphanRemoval = true</code>: dacă scoți o manoperă din listă, ea devine „orfană” și este <b>ștearsă</b> din baza de date.</li>
+  </ul>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="ComandaService.java">
+    // Agregat ComandaService-Manopera: manoperele sunt salvate/sterse impreuna cu comanda
+    @OneToMany(mappedBy = "comanda", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude
+    private List<Manopera> manopere = new ArrayList<>();
+
+    public void adaugaManopera(Manopera manopera) {
+        if (!manopere.contains(manopera)) {
+            manopere.add(manopera);
+        }
+        manopera.setComanda(this);
+    }
+  </script>
+  <p>În test, salvăm <b>doar comenzile</b>; manoperele se salvează singure:</p>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="TestPersistentaServiceAuto.java">
+    cmd1.adaugaManopera(new Manopera("Schimb ulei si filtru", 0.5, 150.0));
+    cmd1.adaugaManopera(new Manopera("Inlocuire placute frana", 1.5, 150.0));
+    // ...
+    em.getTransaction().begin();
+    em.persist(cmd1);      // + INSERT-uri automate pentru manopere (cascade)
+    em.persist(cmd2);
+    em.getTransaction().commit();
+  </script>
+  <p>În <code>TestRepository</code> scoatem o manoperă din comandă și salvăm comanda; în baza de date manopera dispare (orphanRemoval):</p>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="TestRepository.java">
+    ComandaService cmdPersistenta = repositoryComenzi.getDupaId(401);
+    cmdPersistenta.stergeManopera(revizie);
+    cmdPersistenta.setStatus(StatusComanda.IN_LUCRU);
+    repositoryComenzi.salveaza(cmdPersistenta);
+  </script>
+  <div class="ref"><b>📘 Din curs:</b> L7.1 p. 6: <i>„cascade = CascadeType.ALL și orphanRemoval = true – care se referă la faptul că entitățile Comanda și ArticolComanda vor forma un agregat…”</i>. Tema din L7.2, p. 12, cere un Repository pentru agregatul Comanda–ArticolComanda; echivalentul nostru e <code>RepositoryComenzi</code> (conceptul 16).</div>
+</div>
+
+<div class="card" id="c9">
+  <h3><span class="num">9</span> @GeneratedValue: id generat automat</h3>
+  <p><b>Ce este:</b> pentru entitățile principale (clienți, piese, comenzi) <b>noi</b> alegem id-ul. Pentru detalii ca manopera, e mai comod ca baza de date să <b>genereze</b> id-ul la salvare.</p>
+  <div class="grid2">
+    <script type="text/plain" data-lang="java" data-src="proiect" data-file="Manopera.java">
+      @Id @GeneratedValue(strategy = AUTO)
+      private Integer id;
+
+      // constructor FARA id - il primeste la salvare
+      public Manopera(String denumire, Double durataOre, Double pretPeOra) { ... }
+    </script>
+    <script type="text/plain" data-lang="java" data-src="curs" data-file="L7.1, p. 8 – ArticolComanda din curs">
+      @Id @GeneratedValue(strategy = AUTO)
+      private Integer id;
+    </script>
+  </div>
+  <p>Cu <code>AUTO</code>, EclipseLink creează tabelul ajutător <code>SEQUENCE</code>, în care ține minte ultimul număr folosit:</p>
+  <script type="text/plain" data-lang="sql" data-src="proiect" data-file="schema-serviceauto.sql (generat)">
+    CREATE TABLE SEQUENCE (SEQ_NAME VARCHAR(50) NOT NULL, SEQ_COUNT DECIMAL(38), PRIMARY KEY (SEQ_NAME))
+    INSERT INTO SEQUENCE(SEQ_NAME, SEQ_COUNT) values ('SEQ_GEN', 0)
+  </script>
+  <div class="ref"><b>📘 Din curs:</b> L7.1 p. 8: <i>„câmpul identificator, marcat cu @Id, va fi numit id, dar va fi însoțit și de adnotarea @GeneratedValue astfel că valoarea acestuia va fi generată secvențial…”</i></div>
+</div>
+
+<div class="card" id="c10">
+  <h3><span class="num">10</span> @ManyToMany: piesele dintr-o comandă</h3>
+  <p><b>Ce este:</b> o comandă folosește <b>mai multe</b> piese, iar același tip de piesă apare în <b>mai multe</b> comenzi. O cheie străină nu ajunge aici. Se folosește un <b>tabel de legătură</b> (tabel intersecție) <code>comanda_piesa</code>, cu perechi <code>(comanda_id, piesa_id)</code>.</p>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="ComandaService.java">
+    // Relatie many-to-many: tabela de intersectie comanda_piesa
+    @ManyToMany
+    @JoinTable(name = "comanda_piesa",
+               joinColumns = @JoinColumn(name = "comanda_id"),
+               inverseJoinColumns = @JoinColumn(name = "piesa_id"))
+    @ToString.Exclude
+    private List<Piesa> piese = new ArrayList<>();
+  </script>
+  <div class="db-tables">
+    <table><caption>COMANDA_PIESA</caption><tr><th>COMANDA_ID</th><th>PIESA_ID</th></tr>
+      <tr><td>1</td><td>1 (Filtru ulei)</td></tr><tr><td>1</td><td>2 (Ulei motor)</td></tr><tr><td>1</td><td>3 (Plăcuțe frână)</td></tr><tr><td>2</td><td>4 (Baterie)</td></tr></table>
+  </div>
+  <div class="ref"><b>📘 Din curs:</b> L7.1 p. 4 menționează că adnotările pentru relații <i>„ar putea genera chei străine sau tabele intersecție”</i>.</div>
+  <div class="beyond"><b>🔶 Dincolo de curs:</b> adnotările <code>@ManyToMany</code> și <code>@JoinTable</code> nu apar în exemplele din curs. Le-am ales ca să păstrăm modelul la 10 entități. Alternativa „ca în curs” ar fi o clasă de legătură <code>PiesaComanda</code> cu cantitate, similară cu <code>ArticolComanda</code>, dar ar fi fost a 11-a entitate. Limitare: o piesă apare cel mult o dată într-o comandă.</div>
+</div>
+
+<div class="card" id="c11">
+  <h3><span class="num">11</span> @OneToOne: factura unei comenzi</h3>
+  <p><b>Ce este:</b> o comandă are <b>cel mult o</b> factură, iar o factură aparține <b>unei singure</b> comenzi. Este tot o cheie străină, dar marcată <code>UNIQUE</code>, ca să nu existe două facturi pentru aceeași comandă.</p>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="Factura.java">
+    // O comanda are cel mult o factura: cheie straina unica comanda_id
+    @OneToOne
+    @JoinColumn(unique = true)
+    @NotNull(message = "Factura trebuie sa fie emisa pentru o comanda!")
+    private ComandaService comanda;
+  </script>
+  <script type="text/plain" data-lang="sql" data-src="proiect" data-file="schema-serviceauto.sql (generat)">
+    CREATE TABLE FACTURA (ID INTEGER NOT NULL, DATAEMITERII DATE, NUMAR VARCHAR(255) UNIQUE, PLATITA BOOLEAN, COMANDA_ID INTEGER UNIQUE, PRIMARY KEY (ID))
+  </script>
+  <div class="beyond"><b>🔶 Dincolo de curs:</b> <code>@OneToOne</code> nu apare în exemplele din curs. Funcționează la fel ca <code>@ManyToOne</code> (conceptul 7), doar că cheia străină e unică.</div>
+</div>
+
+<div class="card" id="c12">
+  <h3><span class="num">12</span> Enum pentru status: @Enumerated</h3>
+  <p><b>Ce s-a schimbat:</b> înainte, statusul era un <code>String</code>, verificat manual în <code>setStatus()</code>. Acum e un <b>enum</b>, deci un status greșit (de exemplu <code>"FINALZATA"</code>) nici nu mai compilează.</p>
+  <div class="grid2">
+    <script type="text/plain" data-lang="java" data-src="proiect" data-file="StatusComanda.java (nou)">
+      public enum StatusComanda {
+          INREGISTRATA,
+          IN_LUCRU,
+          FINALIZATA,
+          PREDATA
+      }
+    </script>
+    <script type="text/plain" data-lang="java" data-src="proiect" data-file="ComandaService.java">
+      @Enumerated(EnumType.STRING)
+      @NotNull(message = "Statusul comenzii trebuie sa fie specificat!")
+      private StatusComanda status = StatusComanda.INREGISTRATA;
+    </script>
+  </div>
+  <p><code>EnumType.STRING</code> salvează în baza de date <b>numele</b> valorii (<code>'FINALIZATA'</code>), nu poziția ei (<code>2</code>). Așa rămâne lizibil și nu se strică dacă reordonezi valorile.</p>
+  <div class="beyond"><b>🔶 Dincolo de curs:</b> <code>@Enumerated</code> nu apare în exemplele din curs. Avantaj pentru P2: în Vaadin, un enum se pune ușor într-un <code>ComboBox</code>.</div>
+</div>
+
+<!-- ======================================================= -->
+<h2 class="section">Lucrul cu baza de date</h2>
+
+<div class="card" id="c13">
+  <h3><span class="num">13</span> Schema SQL generată din entități</h3>
+  <p><b>Ce este:</b> nu scriem niciun <code>CREATE TABLE</code>. La pornire, JPA citește adnotările entităților și creează tabelele, cheile primare și cheile străine. E suficient să deschidem o conexiune:</p>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="src/test/java/.../teste/TestGenerareSchemaSQL.java">
+    public static void main(String[] args) {
+        EntityManagerFactory emf = Persistence.createEntityManagerFactory("ServiceAutoJPA");
+        EntityManager em = emf.createEntityManager();
+
+        System.out.println("Entitati mapate in unitatea de persistenta ServiceAutoJPA:");
+        em.getMetamodel().getEntities().stream()
+                .map(e -> e.getName())
+                .sorted()
+                .forEach(nume -> System.out.println(" - " + nume));
+
+        em.close();
+        emf.close();
+    }
+  </script>
+  <p>Rezultat: <b>12 tabele</b>. Sunt câte unul pentru fiecare dintre cele 10 entități, plus tabelul de legătură <code>comanda_piesa</code> și tabelul <code>sequence</code> pentru id-urile generate.</p>
+  <script type="text/plain" data-lang="text" data-src="out" data-file="psql – \dt în baza serviceauto">
+     public | angajat        | table | postgres
+     public | client         | table | postgres
+     public | comanda_piesa  | table | postgres
+     public | comandaservice | table | postgres
+     public | factura        | table | postgres
+     public | manopera       | table | postgres
+     public | mecanic        | table | postgres
+     public | persoana       | table | postgres
+     public | piesa          | table | postgres
+     public | receptioner    | table | postgres
+     public | sequence       | table | postgres
+     public | vehicul        | table | postgres
+  </script>
+  <script type="text/plain" data-lang="java" data-src="curs" data-file="L7.1, p. 9 – TestGenerareSchemaSQL din curs">
+    public class TestGenerareSchemaSQL {
+       public static void main(String[] args){
+          EntityManagerFactory emf = Persistence.createEntityManagerFactory("ProduseJPA");
+          EntityManager em = emf.createEntityManager();
+       }
+    }
+  </script>
+  <div class="ref"><b>📘 Din curs:</b> L7.1 p. 9, <i>„Pentru generarea schemei SQL din structura claselor entități…”</i>. Cerința „Schema SQL generată din modelul de entități”: criterii, slide 4.</div>
+  <div class="tip"><b>Primul rulaj:</b> în consolă apar avertismente de tipul <code>DROP TABLE … does not exist</code>. E normal: <code>drop-and-create</code> încearcă să șteargă tabele care încă nu există.</div>
+</div>
+
+<div class="card" id="c14">
+  <h3><span class="num">14</span> EntityManager și tranzacții</h3>
+  <p><b>EntityManager</b> este „managerul” prin care vorbim cu baza de date. Metodele principale:</p>
+  <table class="t">
+    <tr><th>Metodă</th><th>Ce face</th><th>SQL generat</th></tr>
+    <tr><td><code>em.persist(obiect)</code></td><td>salvează un obiect <b>nou</b></td><td><code>INSERT</code></td></tr>
+    <tr><td><code>em.find(Clasa.class, id)</code></td><td>caută după cheia primară</td><td><code>SELECT … WHERE ID = ?</code></td></tr>
+    <tr><td><code>em.merge(obiect)</code></td><td>copiază starea unui obiect <b>existent</b> (ex.: venit dintr-un formular) peste cel din baza de date</td><td><code>UPDATE</code> (sau <code>INSERT</code>, dacă nu există)</td></tr>
+    <tr><td><code>em.remove(obiect)</code></td><td>șterge</td><td><code>DELETE</code></td></tr>
+  </table>
+  <p>O <b>tranzacție</b> grupează mai multe operații într-un „tot sau nimic”: ori se salvează toate (<code>commit</code>), ori niciuna (<code>rollback</code>).</p>
+  <div class="flow">
+    <div class="box java"><b>new Client(...)</b>obiect obișnuit,<br>doar în memorie</div>
+    <div class="arrow">→</div>
+    <div class="box jpa"><b>begin() + persist()</b>JPA „urmărește” obiectul<br>(stare <i>managed</i>)</div>
+    <div class="arrow">→</div>
+    <div class="box db"><b>commit()</b>se execută <code>INSERT</code>-urile<br>în PostgreSQL</div>
+  </div>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="TestPersistentaServiceAuto.java – Create">
+    // Create - Clienti (vehiculele sunt salvate in cascada)
+    Client c1 = new Client(1, "Popescu", "Ion", "0722111222", "ion.popescu@mail.ro",
+            "Iasi, Str. Lapusneanu 10", LocalDate.of(2024, 3, 15), 120);
+    // ...
+    c1.adaugaVehicul(v1);
+    c1.adaugaVehicul(v3);
+    c2.adaugaVehicul(v2);
+
+    em.getTransaction().begin();
+    em.persist(c1);
+    em.persist(c2);
+    em.getTransaction().commit();
+  </script>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="TestPersistentaServiceAuto.java – Read și Update">
+    // Read after create: golim contextul de persistenta pentru a citi efectiv din baza de date
+    em.clear();
+    afiseazaDate(em);
+
+    // Update: comanda 2 este finalizata si predata, iar factura ei este platita
+    em.getTransaction().begin();
+    ComandaService cmdDeActualizat = em.find(ComandaService.class, 2);
+    cmdDeActualizat.setStatus(StatusComanda.PREDATA);
+    Factura facturaDeActualizat = em.find(Factura.class, 2);
+    facturaDeActualizat.setPlatita(true);
+    em.getTransaction().commit();     // UPDATE automat, fara merge()!
+  </script>
+  <div class="tip"><b>Observă la update:</b> nu am apelat nicio metodă „save”. Obiectul găsit cu <code>find()</code> este <i>managed</i>, iar JPA detectează singur ce s-a schimbat și face <code>UPDATE</code> la <code>commit()</code>. Din același motiv, stocul pieselor și numărul de comenzi ale recepționerului se actualizează automat când se salvează comenzile.</div>
+  <script type="text/plain" data-lang="java" data-src="curs" data-file="L7.1, p. 10 – TestClientiComenzi din curs">
+    em.getTransaction().begin();
+    em.persist(new Client(101, "Alfa SRL"));
+    em.persist(new Client(102, "Beta SRL"));
+    em.getTransaction().commit();
+  </script>
+  <div class="ref"><b>📘 Din curs:</b> L7.1 secțiunea <i>(iii) Tranzacții cu obiecte persistente: Test JPA</i>, p. 10–11 (clean-up, create, read after create). Cerința „Teste JPA: instanțiere entități pentru generarea tranzacțională de înregistrări”: criterii, slide 4.</div>
+</div>
+
+<div class="card" id="c15">
+  <h3><span class="num">15</span> JPQL și interogarea polimorfică</h3>
+  <p><b>JPQL</b> seamănă cu SQL, dar lucrează cu <b>clase și câmpuri Java</b>, nu cu tabele și coloane: <code>SELECT c FROM Client c</code> (unde <code>Client</code> este clasa).</p>
+  <p><b>Interogarea polimorfică</b> este partea frumoasă a moștenirii. Ceri toate obiectele <code>Persoana</code> și primești înapoi obiecte de tipul lor real: <code>Client</code>, <code>Mecanic</code>, <code>Receptioner</code>. Apoi le tratezi diferit cu <code>switch</code> pe tipuri (pattern matching):</p>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="TestPersistentaServiceAuto.java">
+    // Interogare polimorfica: rezultatul contine instante ale tuturor subclaselor
+    for (Persoana p : em.createQuery("SELECT p FROM Persoana p ORDER BY p.id", Persoana.class).getResultList()) {
+        String rol = switch (p) {
+            case Mecanic m -> "Mecanic (" + m.getSpecializare() + ", salariu " + m.calculeazaSalariu() + ")";
+            case Receptioner r -> "Receptioner (tura " + r.getTura() + ", " + r.getNrComenziPreluate()
+                    + " comenzi preluate, salariu " + r.calculeazaSalariu() + ")";
+            case Client c -> "Client (" + c.getVehicule().size() + " vehicule)";
+            default -> "Necunoscut";
+        };
+        System.out.println("[" + p.getId() + "] " + p.getNumeComplet() + " -> " + rol);
+    }
+  </script>
+  <script type="text/plain" data-lang="text" data-src="out" data-file="Ieșire reală din consolă">
+    Lista persoane (interogare polimorfica pe ierarhia Persoana)
+    [1] Popescu Ion -> Client (2 vehicule)
+    [2] Ionescu Maria -> Client (1 vehicule)
+    [3] Georgescu Andrei -> Mecanic (Motoare diesel, salariu 6200.0)
+    [4] Dumitru Vlad -> Mecanic (Electrica auto, salariu 4452.0)
+    [5] Stan Elena -> Receptioner (tura Dimineata, 2 comenzi preluate, salariu 3850.0)
+  </script>
+  <div class="ref"><b>📘 Din curs:</b> interogări JPQL (<code>createQuery("SELECT c FROM Client c", Client.class)</code>): L7.1 p. 10–11; cu parametri (<code>:numeClient</code>, <code>COUNT</code>): L7.2 p. 6. Polimorfism cu pattern matching (<code>instanceof</code> și <code>switch</code>): L3, p. 1.</div>
+  <div class="tip"><b>Polimorfism și în calcule:</b> <code>calculeazaSalariu()</code> este abstractă în <code>Angajat</code> și implementată diferit în <code>Mecanic</code> (spor de vechime) și <code>Receptioner</code> (bonus pe comandă). Datele vin acum din baza de date, dar logica e aceeași ca în prima prezentare.</div>
+</div>
+
+<div class="card" id="c16">
+  <h3><span class="num">16</span> Componenta Repository</h3>
+  <p><b>Ce este:</b> o clasă care <b>ascunde</b> tot codul JPA (EntityManager, tranzacții, JPQL) în spatele unor metode simple: <code>salveaza()</code>, <code>getAll()</code>, <code>sterge()</code>… Restul aplicației, de exemplu formularele Vaadin din P2, nu mai lucrează direct cu JPA.</p>
+  <div class="flow">
+    <div class="box java"><b>Test / View Vaadin</b><code>repo.salveaza(client)</code></div>
+    <div class="arrow">→</div>
+    <div class="box jpa"><b>Repository</b>begin, persist / merge,<br>commit / rollback</div>
+    <div class="arrow">→</div>
+    <div class="box db"><b>PostgreSQL</b></div>
+  </div>
+  <p><b>Ce am făcut diferit față de curs:</b> profesorul scrie un Repository separat pentru <code>Client</code>. Noi avem 10 entități, deci am scris operațiile comune <b>o singură dată</b>, într-o clasă <b>generică</b> <code>RepositoryJPA&lt;T, ID&gt;</code>. Repository-urile specifice doar o <b>extind</b> și adaugă căutările lor.</p>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="repository/IRepository.java">
+    public interface IRepository<T, ID> {
+        T getDupaId(ID id);
+        List<T> getAll();
+        Long getNumar();
+        // insert (persist) daca entitatea nu exista in baza de date, altfel update (merge)
+        T salveaza(T entitate);
+        void sterge(T entitate);
+        void stergeToate();
+        void refresh(T entitate);
+    }
+  </script>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="repository/RepositoryJPA.java – salveaza()">
+    @Override
+    public T salveaza(T entitate) {
+        try {
+            entityManager.getTransaction().begin();
+            T rezultat;
+            if (existaInBazaDeDate(entitate)) {
+                rezultat = entityManager.merge(entitate);
+            } else {
+                entityManager.persist(entitate);
+                rezultat = entitate;
+            }
+            entityManager.getTransaction().commit();
+            return rezultat;
+        } catch (RuntimeException ex) {
+            anuleazaTranzactia();   // rollback
+            throw ex;
+        }
+    }
+  </script>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="repository/RepositoryClienti.java – căutare specifică">
+    public class RepositoryClienti extends RepositoryJPA<Client, Integer> implements IRepositoryClienti {
+
+        @Override
+        public List<Client> getClientiDupaNume(String nume) {
+            return entityManager
+                    .createQuery("SELECT c FROM Client c "
+                            + "WHERE LOWER(c.nume) LIKE :text OR LOWER(c.prenume) LIKE :text "
+                            + "ORDER BY c.id", Client.class)
+                    .setParameter("text", "%" + nume.toLowerCase() + "%")
+                    .getResultList();
+        }
+    }
+  </script>
+  <script type="text/plain" data-lang="java" data-src="curs" data-file="L7.2, p. 5–6 – RepositoryClienti.add() din curs">
+    Client clientPersistent = entityManager.find(Client.class, client.getId());
+    entityManager.getTransaction().begin();
+    if (clientPersistent != null) {
+         this.entityManager.merge(client);
+    }else {
+         this.entityManager.persist(client);
+    }
+    entityManager.getTransaction().commit();
+  </script>
+  <p>Folosire: în <code>TestRepository</code> nu apare niciun <code>EntityManager</code> și nicio tranzacție:</p>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="TestRepository.java">
+    repositoryClienti.salveaza(c1);                                  // insert-persist
+    Client c2Modificat = new Client(102, "Ionescu", "Maria", ...);   // ca dintr-un formular
+    repositoryClienti.salveaza(c2Modificat);                         // update-merge
+    repositoryClienti.getClientiDupaNume("escu");                    // cautare
+    repositoryClienti.sterge(repositoryClienti.getDupaId(103));      // delete
+  </script>
+  <div class="ref"><b>📘 Din curs:</b> L7.2 secțiunea <i>(iv) Componenta Repository</i>, p. 4–7 (interfața <code>IRepositoryClienti</code>, implementarea <code>RepositoryClienti</code>, testul <code>TestRepositoryClienti</code>). Tema de la p. 12 cere Repository pentru <code>Produs</code> și pentru agregatul <code>Comanda</code>; echivalentele noastre sunt repository-ul generic și <code>RepositoryComenzi</code>.</div>
+  <div class="beyond"><b>🔶 Dincolo de curs: clasa generică <code>RepositoryJPA&lt;T, ID&gt;</code>.</b> Este un exemplu de <b>genericitate</b>, temă de examen (criterii, slide 6: „polimorfism și genericitate”). O piesă sau un mecanic nu au nevoie de clasă proprie: <code>new RepositoryJPA&lt;&gt;(Piesa.class, em)</code>.</div>
+</div>
+
+<div class="card" id="c17">
+  <h3><span class="num">17</span> Validare: reguli de integritate (Jakarta Validation)</h3>
+  <p><b>Ce este:</b> reguli scrise ca <b>adnotări</b> pe câmpuri, de exemplu „numele nu poate fi gol” sau „prețul trebuie să fie pozitiv”. Cu <code>validation.mode = AUTO</code>, regulile sunt verificate <b>înainte</b> de orice <code>INSERT</code>/<code>UPDATE</code>. Datele greșite nu ajung în baza de date.</p>
+  <div class="flow">
+    <div class="box java"><b>em.persist(obiect)</b></div>
+    <div class="arrow">→</div>
+    <div class="box jpa"><b>verificare reguli</b>@NotBlank, @Positive,<br>@Pattern, @AssertTrue…</div>
+    <div class="arrow">→</div>
+    <div class="box db"><b>✔ valid</b> → INSERT<br><b>✘ invalid</b> → <code>ConstraintViolationException</code> → rollback</div>
+  </div>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="Vehicul.java">
+    @NotBlank(message = "Numarul de inmatriculare trebuie sa fie specificat!")
+    @Pattern(regexp = "[A-Z]{1,2}-\\d{2,3}-[A-Z]{3}",
+             message = "Numarul de inmatriculare trebuie sa aiba forma JJ-NN-LLL (ex: IS-01-ABC)!")
+    private String nrInmatriculare;
+
+    @Min(value = 1950, message = "Anul fabricatiei trebuie sa fie cel putin 1950!")
+    @Max(value = 2100, message = "Anul fabricatiei nu este valid!")
+    private Integer anFabricatie;
+  </script>
+  <table class="t">
+    <tr><th>Adnotare</th><th>Regula</th><th>Exemplu în proiect</th></tr>
+    <tr><td><code>@NotNull</code> / <code>@NotBlank</code></td><td>câmp obligatoriu / text negol</td><td><code>Persoana.nume</code>, <code>Vehicul.proprietar</code></td></tr>
+    <tr><td><code>@Positive</code> / <code>@PositiveOrZero</code></td><td>număr &gt; 0 / ≥ 0</td><td>id-uri, <code>Piesa.pretUnitar</code>, <code>Piesa.stoc</code></td></tr>
+    <tr><td><code>@Min</code> / <code>@Max</code> / <code>@Size</code></td><td>limite pentru valori / lungime text</td><td><code>Vehicul.anFabricatie</code>, <code>Piesa.denumire</code></td></tr>
+    <tr><td><code>@Pattern</code></td><td>textul respectă un tipar (regex)</td><td><code>Persoana.telefon</code>, <code>Vehicul.nrInmatriculare</code></td></tr>
+    <tr><td><code>@Email</code></td><td>adresă de email validă</td><td><code>Persoana.email</code></td></tr>
+    <tr><td><code>@PastOrPresent</code></td><td>data nu e în viitor</td><td><code>Client.dataInregistrare</code>, <code>Angajat.dataAngajarii</code></td></tr>
+    <tr><td><code>@AssertTrue</code></td><td>o regulă scrisă ca metodă (logică mai complexă)</td><td><code>Factura.isDataEmiteriiValida()</code></td></tr>
+  </table>
+  <p>Regula „procedurală”: factura nu poate fi emisă înainte ca mașina să intre în service.</p>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="Factura.java">
+    // Regula de integritate procedurala: factura nu poate fi emisa inainte de intrarea in service
+    @AssertTrue(message = "Data emiterii facturii nu poate fi anterioara datei intrarii in service!")
+    public boolean isDataEmiteriiValida() {
+        if (dataEmiterii == null || comanda == null || comanda.getDataIntrare() == null) {
+            return true;
+        }
+        return !dataEmiterii.isBefore(comanda.getDataIntrare());
+    }
+  </script>
+  <div class="tip"><b>Atenție la nume:</b> metoda cu <code>@AssertTrue</code> trebuie să fie un <b>getter</b>, adică să înceapă cu <code>is…</code> sau <code>get…</code>. Jakarta Validation verifică doar proprietăți, așa că o metodă numită altfel ar fi ignorată.</div>
+  <p>Testul care demonstrează că o singură entitate invalidă anulează <b>toată</b> tranzacția:</p>
+  <script type="text/plain" data-lang="java" data-src="proiect" data-file="TestValidare.java">
+    // 1. Tranzactie cu 2 clienti valizi si unul invalid -> rollback pentru toata tranzactia
+    Client invalid = new Client(-3, "", "Dan", "123", "email-gresit",
+            "Iasi", LocalDate.now().plusDays(10), -5);
+    salveaza(em, "2 clienti valizi + 1 client invalid", valid1, valid2, invalid);
+
+    // ...
+    } catch (ConstraintViolationException e) {
+        em.getTransaction().rollback();
+        for (var cv : e.getConstraintViolations()) {
+            System.out.println("  !!! " + cv.getRootBeanClass().getSimpleName() + "."
+                    + cv.getPropertyPath() + ": " + cv.getMessage());
+        }
+    }
+  </script>
+  <script type="text/plain" data-lang="text" data-src="out" data-file="Ieșire reală din consolă">
+    >>> Tranzactie: 2 clienti valizi + 1 client invalid
+    Rollback - reguli de integritate incalcate:
+      !!! Client.dataInregistrare: Data inregistrarii nu poate fi in viitor!
+      !!! Client.email: Adresa de email nu este valida!
+      !!! Client.telefon: Telefonul trebuie sa fie format din 10 cifre si sa inceapa cu 0!
+      !!! Client.id: Id-ul persoanei trebuie sa fie o valoare pozitiva!
+      !!! Client.nume: Numele trebuie sa fie specificat!
+      !!! Client.puncteFidelitate: Punctele de fidelitate nu pot fi negative!
+    Clienti salvati dupa rollback: 0
+    ...
+    >>> Tranzactie: factura anterioara comenzii
+    Rollback - reguli de integritate incalcate:
+      !!! Factura.dataEmiteriiValida: Data emiterii facturii nu poate fi anterioara datei intrarii in service!
+  </script>
+  <script type="text/plain" data-lang="java" data-src="curs" data-file="L7.2, p. 8 – reguli pe Produs, din curs">
+    @NonNull @Id
+    @Positive(message = "Id-ul produsului trebuie sa fie o valoare pozitiva!")
+    private Integer cod; //idProdus
+    @NotBlank(message = "Denumirea produsului nu trebuie sa fie un sir null!")
+    @Size(max = 10, message = "Denumirea produsului nu trebuie sa depaseasca 10 caractere!")
+    @NonNull private String denumire;
+  </script>
+  <div class="ref"><b>📘 Din curs:</b> L7.2 secțiunea <i>(iv) Model de reguli de integritate</i>, p. 8–12: adnotările pe <code>Produs</code>, <code>Comanda</code> și <code>Client</code>/<code>ClientPF</code>; <code>@AssertTrue</code> la p. 10–11; <code>validation.mode = AUTO</code> și testul <code>TestClientiValidation</code> la p. 11–12.</div>
+</div>
+
+<!-- ======================================================= -->
+<h2 class="section" id="rulare">Cum rulezi testele</h2>
+
+<div class="card">
+  <ol class="steps">
+    <li>Pornește PostgreSQL. Baza <code>serviceauto</code> există deja (utilizator <code>postgres</code>, parola <code>postgres</code>).</li>
+    <li>În IntelliJ, deschide folderul <code>proiectEvp/proiectEvp</code> și apasă <b>Reload</b> în fereastra <b>Maven</b>.</li>
+    <li>Ca SDK alege un <b>JDK 25 sau mai nou</b> (<i>File → Project Structure → SDK</i>).</li>
+    <li>Deschide un test din <code>src/test/java/org/app/model/autoservice/teste/</code>, apoi click dreapta → <b>Run '…main()'</b>.</li>
+  </ol>
+  <table class="t">
+    <tr><th>Test</th><th>Ce demonstrează</th><th>Ce vezi la final</th></tr>
+    <tr><td><code>TestGenerareSchemaSQL</code></td><td>schema generată din entități</td><td>lista celor 10 entități; tabelele în baza de date</td></tr>
+    <tr><td><code>TestPersistentaServiceAuto</code></td><td>create → read → update tranzacțional, interogare polimorfică</td><td>Persoana: 5, Client: 2, Angajat: 3, Mecanic: 2, Receptioner: 1, Vehicul: 3, Piesa: 4, ComandaService: 2, Manopera: 3, Factura: 2</td></tr>
+    <tr><td><code>TestRepository</code></td><td>CRUD prin Repository, căutări, orphanRemoval</td><td>„Lista finala clienti”: 101 Popescu și 102 Ionescu (cu 75 de puncte după update)</td></tr>
+    <tr><td><code>TestValidare</code></td><td>reguli de integritate și rollback</td><td>mesajele <code>!!!</code>, apoi „Clienti salvati: 2”</td></tr>
+  </table>
+  <div class="warn"><b>Important:</b> cu <code>drop-and-create</code>, <b>fiecare</b> rulare golește baza și o reconstruiește. Rulează <code>TestPersistentaServiceAuto</code> <b>ultimul</b> înainte să arăți datele în baza de date.</div>
+  <p>Ca să vezi datele în baza de date, folosește <b>Database</b> din IntelliJ sau <code>psql</code>. Interogarea de mai jos arată moștenirea JOINED:</p>
+  <script type="text/plain" data-lang="sql" data-src="proiect" data-file="interogare de verificare (psql sau IntelliJ Database)">
+    SELECT p.id, p.dtype, p.nume, a.salariubaza, m.specializare, r.tura
+    FROM persoana p
+      LEFT JOIN angajat a ON a.id = p.id
+      LEFT JOIN mecanic m ON m.id = p.id
+      LEFT JOIN receptioner r ON r.id = p.id
+    ORDER BY p.id;
+  </script>
+  <div class="ref"><b>📘 Din curs:</b> L7.1 p. 1: instrumente pentru conectarea la baza de date (DBeaver, plugin-ul Database Navigator, DataGrip).</div>
+</div>
+
+<!-- ======================================================= -->
+<h2 class="section" id="prezentare">Scenariu de prezentare (aprox. 7 minute)</h2>
+
+<div class="card">
+  <ol class="steps">
+    <li><b>Modelul</b> (1 min): arată <a href="#model">diagrama</a> și spune: „10 entități, o ierarhie Persoana → Client/Angajat → Mecanic/Receptioner, relații 1–*, *–* și 1–1”.</li>
+    <li><b>Configurarea</b> (1 min): <code>pom.xml</code> (EclipseLink + PostgreSQL + Validator + Lombok), apoi <code>persistence.xml</code> (conexiunea și <code>drop-and-create</code>).</li>
+    <li><b>O entitate</b> (1 min): deschide <code>Persoana</code> (<code>@Entity</code>, <code>@Inheritance(JOINED)</code>, <code>@Id</code>) și <code>ComandaService</code> (toate tipurile de relații).</li>
+    <li><b>Schema</b> (1 min): rulează <code>TestGenerareSchemaSQL</code>, arată <code>schema-serviceauto.sql</code> și tabelele din baza de date.</li>
+    <li><b>Tranzacțiile</b> (2 min): rulează <code>TestPersistentaServiceAuto</code>. Arată în cod un bloc <code>begin / persist / commit</code>, apoi în consolă interogarea polimorfică. Termină cu interogarea SQL de mai sus în baza de date.</li>
+    <li><b>Extra</b> (1 min): <code>TestValidare</code> (rollback-ul cu mesaje) și pe scurt Repository-ul („pregătit pentru P2”).</li>
+  </ol>
+</div>
+
+<!-- ======================================================= -->
+<h2 class="section" id="intrebari">Întrebări posibile și răspunsuri scurte</h2>
+
+<div class="card">
+  <details><summary>Ce diferență e între JPA și EclipseLink?</summary>JPA (Jakarta Persistence API) este <b>specificația</b>: adnotările și interfețele (<code>@Entity</code>, <code>EntityManager</code>). EclipseLink este <b>implementarea</b> care face efectiv traducerea în SQL. Am putea-o înlocui cu Hibernate fără să schimbăm entitățile.</details>
+  <details><summary>De ce ai ales JOINED și nu SINGLE_TABLE?</summary>Cu JOINED fiecare clasă are tabelul ei, fără coloane goale, iar ierarhia se vede în baza de date. SINGLE_TABLE e mai rapid (fără JOIN-uri), dar pune toate coloanele într-un singur tabel, cu multe <code>NULL</code>. Codul Java e identic în ambele cazuri.</details>
+  <details><summary>Ce face mappedBy?</summary>Arată că relația e <b>bidirecțională</b> și că o „deține” celălalt capăt. <code>@OneToMany(mappedBy = "proprietar")</code> în <code>Client</code> spune că cheia străină se află în <code>Vehicul.proprietar</code>. Fără <code>mappedBy</code>, JPA ar crea un tabel de legătură în plus.</details>
+  <details><summary>Care e diferența dintre persist() și merge()?</summary><code>persist()</code> salvează un obiect <b>nou</b> și îl face „managed”. <code>merge()</code> primește un obiect (de exemplu, venit dintr-un formular) și îi <b>copiază</b> starea peste entitatea din baza de date; dacă nu există, o inserează. De aceea <code>RepositoryJPA.salveaza()</code> verifică întâi dacă entitatea există.</details>
+  <details><summary>Ce înseamnă cascade și orphanRemoval?</summary><code>cascade = ALL</code>: operațiile pe comandă (salvare, ștergere) se propagă la manoperele ei. <code>orphanRemoval = true</code>: o manoperă scoasă din lista comenzii este ștearsă din baza de date.</details>
+  <details><summary>De ce trebuie constructor fără parametri?</summary>Când citește un rând din baza de date, JPA creează obiectul cu <code>new Clasa()</code> și apoi îi completează câmpurile. Îl generăm cu <code>@NoArgsConstructor</code>.</details>
+  <details><summary>De ce equals() doar pe id?</summary>Id-ul identifică în mod unic rândul din baza de date. Două obiecte cu același id reprezintă aceeași entitate, chiar dacă unul are date mai noi (de exemplu, un obiect editat într-un formular).</details>
+  <details><summary>Ce se întâmplă dacă salvez un obiect invalid?</summary>Validarea rulează înainte de <code>INSERT</code>. Apare <code>ConstraintViolationException</code> cu toate regulile încălcate, facem <code>rollback</code> și nicio înregistrare din acea tranzacție nu se salvează (vezi <code>TestValidare</code>).</details>
+  <details><summary>Unde e schema SQL generată?</summary>În baza de date <code>serviceauto</code> (tabelele create la pornire) și în fișierul <code>schema-serviceauto.sql</code>. Ambele sunt produse automat din adnotări; nu am scris SQL de mână.</details>
+  <details><summary>Ce e coloana DTYPE?</summary>Coloana <i>discriminator</i>, adăugată automat de JPA în tabelul <code>PERSOANA</code>. Reține clasa concretă (<code>Client</code>, <code>Mecanic</code>, <code>Receptioner</code>), ca la citire să fie creat obiectul de tipul corect.</details>
+  <details><summary>De ce id-urile manoperelor sunt generate, iar ale clienților nu?</summary>Clienții, piesele și comenzile au id-uri alese de noi, ca în curs. Așa sunt ușor de găsit (<code>em.find(Client.class, 1)</code>), iar în P2 formularele lucrează cu ele. Manopera e un detaliu al comenzii, ca <code>ArticolComanda</code> din curs, deci id-ul ei e generat.</details>
+</div>
+
+<!-- ======================================================= -->
+<h2 class="section" id="p2">Legătura cu P2 (Vaadin)</h2>
+
+<div class="card">
+  <p>În P2, proiectul Vaadin va <b>folosi</b> acest proiect ca bibliotecă. Pașii din L8:</p>
+  <ol class="steps">
+    <li>În fereastra Maven a acestui proiect rulezi <code>clean</code>, <code>compile</code> și <code>install</code>. Proiectul se instalează în repository-ul Maven local.</li>
+    <li>În <code>pom.xml</code>-ul proiectului Vaadin adaugi dependența (coordonatele sunt din <code>pom.xml</code>-ul nostru):
+      <script type="text/plain" data-lang="xml" data-src="proiect" data-file="pom.xml al proiectului Vaadin (P2)">
+        <dependency>
+            <groupId>org.app</groupId>
+            <artifactId>service-auto</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
+      </script>
+    </li>
+    <li>În <code>persistence.xml</code> treci <code>database.action</code> pe <b><code>none</code></b>. Altfel, la fiecare pornire a aplicației web, baza de date ar fi ștearsă.</li>
+    <li>În view-uri folosești unitatea <code>"ServiceAutoJPA"</code> (în curs: <code>"ProduseJPA"</code>) sau, mai simplu, repository-urile: <code>new RepositoryClienti().getAll()</code> pentru grid și <code>salveaza()</code> / <code>sterge()</code> pentru butoanele formularului.</li>
+  </ol>
+  <script type="text/plain" data-lang="java" data-src="curs" data-file="L8 – „Definire acțiuni controller tranzacționale CRUD” (salveazaClient)">
+    this.em.getTransaction().begin();
+    this.client = this.em.merge(this.client);
+    this.em.getTransaction().commit();
+  </script>
+  <div class="ref"><b>📘 Din curs:</b> L8 „Tutorial Vaadin WebForms”: slide-urile <i>„Pregătire proiect-modul persistență”</i> (install), <i>„Asigurare dependență din proiect Vaadin către modulul de persistență JPA”</i> și <i>„Definire acțiuni controller tranzacționale CRUD”</i> (merge / remove). Trecerea pe <code>none</code>: L7.1 p. 9.</div>
+</div>
+
+<!-- ======================================================= -->
+<h2 class="section" id="surse">Surse din curs folosite</h2>
+
+<div class="card">
+  <table class="t">
+    <tr><th>Material</th><th>Ce am folosit din el</th></tr>
+    <tr><td><code>POO_Criterii_Evaluare_2026_2027.pdf</code></td><td>slide 3–5: cerințele P1 și PostgreSQL; slide 6: genericitate la examen</td></tr>
+    <tr><td><code>L3.POO.Polimorfism_structural.pdf</code></td><td>subclase, clase abstracte, pattern matching cu <code>instanceof</code> și <code>switch</code></td></tr>
+    <tr><td><code>L4.POO.Polimorfism_functional_lombok.pdf</code></td><td>dependența Lombok, <code>maven.compiler.proc=full</code>, adnotările Lombok</td></tr>
+    <tr><td><code>L5.POO.Structuri de date Colectii.pdf</code></td><td>egalitate semantică: <code>equals()</code> pe id</td></tr>
+    <tr><td><code>L7.POO.Persistenta_JPA.Object_Relational_Model.pdf</code> (L7.1)</td><td>pom, persistence.xml, entități, moștenire, relații, cascade, <code>@GeneratedValue</code>, generare schemă, test tranzacțional</td></tr>
+    <tr><td><code>L7.POO.Persistenta_JPA.Repositories_and_Validation.pdf</code> (L7.2)</td><td>Repository, Jakarta Validation, <code>@AssertTrue</code>, <code>validation.mode=AUTO</code></td></tr>
+    <tr><td><code>L8.POO.Tutorial_Vaadin_WebForms.pdf</code></td><td>cum va folosi P2 acest proiect</td></tr>
+  </table>
+</div>
+
+</main>
+</div>
+
+<script>
+(function () {
+  var esc = function (s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+  var KW = 'public|private|protected|class|interface|extends|implements|abstract|static|final|return|new|if|else|for|void|this|super|null|true|false|throw|try|catch|finally|import|package|enum|var|switch|case|default|boolean|double|int|long|instanceof';
+  var RX = {
+    java: new RegExp('(\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\n]*)|("(?:[^"\\\\\\n]|\\\\.)*")|(@[A-Za-z][\\w.]*)|\\b(' + KW + ')\\b|\\b([A-Z][A-Za-z0-9]*)\\b', 'g'),
+    xml: /(<!--[\s\S]*?-->)|("[^"]*")|(<\/?[\w.:-]+|\/?>)|([\w.:-]+)(?==)/g,
+    sql: /(--[^\n]*)|('[^']*')|\b(CREATE|TABLE|ALTER|ADD|CONSTRAINT|FOREIGN|KEY|REFERENCES|PRIMARY|NOT|NULL|UNIQUE|INTEGER|VARCHAR|DATE|FLOAT|BOOLEAN|DECIMAL|SELECT|FROM|LEFT|JOIN|ON|ORDER|BY|WHERE|INSERT|INTO|VALUES|values)\b/g
+  };
+  var CLS = { java: ['c', 's', 'a', 'k', 't'], xml: ['c', 's', 'k', 'a'], sql: ['c', 's', 'k'] };
+
+  function highlight(src, lang) {
+    var re = RX[lang];
+    if (!re) return esc(src);
+    re.lastIndex = 0;
+    var out = '', last = 0, m;
+    while ((m = re.exec(src)) !== null) {
+      if (m[0] === '') { re.lastIndex++; continue; }
+      out += esc(src.slice(last, m.index));
+      var gi = -1;
+      for (var i = 1; i < m.length; i++) { if (m[i] !== undefined) { gi = i - 1; break; } }
+      out += gi < 0 ? esc(m[0]) : '<span class="' + CLS[lang][gi] + '">' + esc(m[0]) + '</span>';
+      last = m.index + m[0].length;
+    }
+    return out + esc(src.slice(last));
+  }
+
+  function dedent(s) {
+    var lines = s.replace(/^\s*\n/, '').replace(/\s+$/, '').split('\n');
+    var ind = Math.min.apply(null, lines.filter(function (l) { return l.trim(); })
+                                      .map(function (l) { return l.match(/^ */)[0].length; }));
+    return lines.map(function (l) { return l.slice(ind); }).join('\n');
+  }
+
+  var TAG = { proiect: 'din proiect', curs: 'din curs', out: 'rezultat', vechi: 'versiunea veche' };
+  document.querySelectorAll('script[type="text/plain"]').forEach(function (s) {
+    var src = s.dataset.src || 'proiect';
+    var fig = document.createElement('figure');
+    fig.className = 'code ' + src;
+    var cap = document.createElement('figcaption');
+    cap.innerHTML = '<span class="tag">' + TAG[src] + '</span>' + esc(s.dataset.file || '');
+    var pre = document.createElement('pre');
+    pre.innerHTML = highlight(dedent(s.textContent), s.dataset.lang || 'text');
+    fig.appendChild(cap);
+    fig.appendChild(pre);
+    s.replaceWith(fig);
+  });
+})();
+</script>
+</body>
+</html>

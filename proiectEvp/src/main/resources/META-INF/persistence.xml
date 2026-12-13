@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="3.0" xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
+             https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd">
+
+    <persistence-unit name="ServiceAutoJPA" transaction-type="RESOURCE_LOCAL">
+        <!-- Toate clasele marcate cu @Entity intra in unitatea de persistenta -->
+        <exclude-unlisted-classes>false</exclude-unlisted-classes>
+
+        <properties>
+            <!-- Data Source Connection -->
+            <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://localhost:5432/serviceauto"/>
+            <property name="jakarta.persistence.jdbc.user" value="postgres"/>
+            <property name="jakarta.persistence.jdbc.password" value="postgres"/>
+
+            <!-- Generare schema SQL din modelul de entitati.
+                 Dupa stabilizarea modelului: value="none" (tabelele sunt doar reutilizate). -->
+            <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/>
+            <!-- Scriptul SQL generat (CREATE TABLE ...) este salvat si intr-un fisier -->
+            <property name="jakarta.persistence.schema-generation.scripts.action" value="create"/>
+            <property name="jakarta.persistence.schema-generation.scripts.create-target" value="schema-serviceauto.sql"/>
+
+            <!-- Jakarta Validation: AUTO = regulile de integritate sunt verificate la persist()/merge() -->
+            <property name="jakarta.persistence.validation.mode" value="AUTO"/>
+
+            <!-- FINE afiseaza comenzile SQL executate; FINEST pentru detalii complete -->
+            <property name="eclipselink.logging.level" value="INFO"/>
+            <property name="eclipselink.logging.level.sql" value="FINE"/>
+            <property name="eclipselink.logging.parameters" value="true"/>
+        </properties>
+    </persistence-unit>
+</persistence>
